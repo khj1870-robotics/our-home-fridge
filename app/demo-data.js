@@ -2,152 +2,1021 @@
  * 우리집 냉장고 - 예시(테스트) 데이터
  *
  * 독립 실행 버전을 처음 열면 이 데이터가 브라우저 저장소에 한 번 들어갑니다.
- * 날짜는 '오늘' 기준으로 계산되므로 언제 열어도 유통기한 신호등과 식단표가 살아 있게 보입니다.
+ * 앱의 영수증 반영·먹음 처리를 실제로 돌려서 만든 데이터라, 재료마다 영수증이 연결되어 있고
+ * 할인·배송비 배분과 먹은 끼니의 재료값이 앱 계산 그대로 들어 있습니다.
+ * 날짜는 '@D-3@'(3일 전)·'@M-3@'(3일 전, 월/일) 꼴로 적어 두고, 여는 날을 기준으로 바꿔 넣습니다.
  * 모든 품목·가격·메뉴는 시연용 가상 데이터입니다. (실제 생활 데이터 아님)
  *
- * 처음 상태로 되돌리기: 주소 끝에 ?reset 을 붙여 엽니다.  예) .../app/?reset
- * 빈 냉장고로 시작하기: 주소 끝에 ?empty 를 붙여 엽니다.
+ * 처음 상태로 되돌리기: 주소 끝에 ?reset   빈 냉장고로 시작하기: 주소 끝에 ?empty
  */
 (function () {
   'use strict';
+  var DATA = {
+ "items": {
+  "imxbjsurnp6ls": {
+   "split": false,
+   "section": "dairy",
+   "order": 1,
+   "name": "두부",
+   "icon": "tofu",
+   "kind": "text",
+   "amount": "1모",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D-1@",
+   "memo": "@M-6@ 구매",
+   "pid": "imxbjsurm295f",
+   "cost": 2000
+  },
+  "imxbjsuruewsf": {
+   "split": false,
+   "section": "veg",
+   "order": 1,
+   "name": "청경채",
+   "icon": "leaf",
+   "kind": "text",
+   "amount": "3송이",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": true,
+   "frozen": false,
+   "expiry": "@D+1@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsurssnjq",
+   "cost": 1701
+  },
+  "imxbjsus0y9hv": {
+   "split": true,
+   "section": "veg",
+   "order": 2,
+   "name": "알배기",
+   "icon": "leaf",
+   "kind": "text",
+   "amount": "0.5통",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+4@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsurzqgib",
+   "cost": 1471,
+   "rem": 1
+  },
+  "imxbjsus30bpm": {
+   "split": true,
+   "section": "meat",
+   "order": 1,
+   "name": "돼지 앞다리살",
+   "icon": "meat",
+   "kind": "text",
+   "amount": "300g",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+0@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsus3g1nl",
+   "cost": 4367,
+   "rem": 1
+  },
+  "imxbjsus9bvew": {
+   "split": false,
+   "section": "dairy",
+   "order": 2,
+   "name": "달걀",
+   "icon": "egg",
+   "kind": "text",
+   "amount": "6개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+12@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsus8haqu",
+   "cost": 3629,
+   "rem": 1
+  },
+  "imxbjsusdmjhu": {
+   "split": true,
+   "section": "dairy",
+   "order": 3,
+   "name": "우유",
+   "icon": "drink",
+   "kind": "text",
+   "amount": "900ml",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+3@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsusc4i9b",
+   "cost": 2377,
+   "nc": true
+  },
+  "imxbjsush1imw": {
+   "split": false,
+   "section": "veg",
+   "order": 3,
+   "name": "양파",
+   "icon": "onion",
+   "kind": "text",
+   "amount": "2개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsusgjehc",
+   "cost": 1000,
+   "rem": 1
+  },
+  "imxbjsusl9lvc": {
+   "split": false,
+   "section": "veg",
+   "order": 4,
+   "name": "사과",
+   "icon": "fruit",
+   "kind": "text",
+   "amount": "3개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+8@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsusj05xh",
+   "cost": 4500
+  },
+  "imxbjsusp1e2i": {
+   "split": false,
+   "section": "meat",
+   "order": 2,
+   "name": "닭가슴살",
+   "icon": "meat",
+   "kind": "text",
+   "amount": "4개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": true,
+   "expiry": "",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsusohu6d",
+   "cost": 6000
+  },
+  "imxbjsuta78ah": {
+   "split": true,
+   "section": "dairy",
+   "order": 4,
+   "name": "그릭요거트",
+   "icon": "drink",
+   "kind": "text",
+   "amount": "300g",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+5@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsut9ksh3",
+   "cost": 4125,
+   "rem": 1
+  },
+  "imxbjsutfdyyx": {
+   "split": false,
+   "section": "snack",
+   "order": 1,
+   "name": "바나나",
+   "icon": "fruit",
+   "kind": "text",
+   "amount": "4개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+2@",
+   "memo": "@M-4@ 구매",
+   "pid": "imxbjsute0bb2",
+   "cost": 1600,
+   "rem": 1
+  },
+  "imxbjsutjtool": {
+   "split": false,
+   "section": "snack",
+   "order": 2,
+   "name": "통밀빵",
+   "icon": "bread",
+   "kind": "text",
+   "amount": "1개",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+2@",
+   "memo": "@M-2@ 구매",
+   "pid": "imxbjsutipceu",
+   "cost": 5000
+  },
+  "imxbjsutqnjv7": {
+   "split": false,
+   "section": "pantry",
+   "order": 1,
+   "name": "참치캔",
+   "icon": "jar",
+   "kind": "text",
+   "amount": "2캔",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "@M-2@ 구매",
+   "pid": "imxbjsutpl4ug",
+   "cost": 3600
+  },
+  "n_50": {
+   "split": false,
+   "order": 51,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "@D+2@",
+   "memo": "어제 저녁에 끓여서 반 남음",
+   "pid": "none",
+   "name": "된장찌개",
+   "section": "cooked",
+   "icon": "dish",
+   "amount": "2인분",
+   "portions": 2,
+   "cost": 4200
+  },
+  "n_51": {
+   "split": false,
+   "order": 52,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "집에서 받아 온 것",
+   "pid": "none",
+   "name": "김치",
+   "section": "veg",
+   "icon": "leaf",
+   "amount": "반통",
+   "nc": true
+  },
+  "n_52": {
+   "split": false,
+   "order": 53,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "고추장",
+   "section": "sauce",
+   "icon": "pack",
+   "amount": "-",
+   "nc": true
+  },
+  "n_53": {
+   "split": false,
+   "order": 54,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "간장",
+   "section": "sauce",
+   "icon": "pack",
+   "amount": "-",
+   "nc": true
+  },
+  "n_54": {
+   "split": false,
+   "order": 55,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "스파게티면",
+   "section": "pantry",
+   "icon": "grain",
+   "amount": "-",
+   "nc": true
+  },
+  "n_55": {
+   "split": false,
+   "order": 56,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "김밥김",
+   "section": "pantry",
+   "icon": "grain",
+   "amount": "6장"
+  },
+  "n_56": {
+   "split": false,
+   "order": 57,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": true,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "다진마늘",
+   "section": "portion",
+   "icon": "root",
+   "amount": "1팩",
+   "nc": true
+  },
+  "n_57": {
+   "split": false,
+   "order": 58,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": true,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "대파",
+   "section": "portion",
+   "icon": "leaf",
+   "amount": "1통",
+   "nc": true
+  },
+  "n_58": {
+   "split": false,
+   "order": 59,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "소금",
+   "section": "staple",
+   "icon": "pack",
+   "amount": "-",
+   "nc": true
+  },
+  "n_59": {
+   "split": false,
+   "order": 60,
+   "kind": "text",
+   "ratio": 0.5,
+   "color": "#B4B2A9",
+   "first": false,
+   "frozen": false,
+   "expiry": "",
+   "memo": "",
+   "pid": "none",
+   "name": "참기름",
+   "section": "staple",
+   "icon": "pack",
+   "amount": "-",
+   "nc": true
+  }
+ },
+ "purchases": {
+  "imxbjsurm295f": {
+   "date": "@D-6@",
+   "store": "예시 마트",
+   "name": "두부",
+   "type": "food",
+   "cat": "두부·계란·유제품",
+   "qty": "1모",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsurmfy5t",
+   "price": 2000
+  },
+  "imxbjsurssnjq": {
+   "date": "@D-4@",
+   "store": "예시 온라인몰",
+   "name": "청경채",
+   "type": "food",
+   "cat": "채소·과일",
+   "qty": "3송이",
+   "ship": 561,
+   "disc": 60,
+   "rid": "rimxbjsursjlb8",
+   "price": 1200
+  },
+  "imxbjsursukyj": {
+   "date": "@D-6@",
+   "store": "예시 마트",
+   "name": "수세미",
+   "type": "living",
+   "cat": "주방용품",
+   "qty": "2개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsurmfy5t",
+   "price": 3000
+  },
+  "imxbjsurzqgib": {
+   "date": "@D-4@",
+   "store": "예시 온라인몰",
+   "name": "알배기",
+   "type": "food",
+   "cat": "채소·과일",
+   "qty": "1통",
+   "ship": 187,
+   "disc": 146,
+   "rid": "rimxbjsursjlb8",
+   "price": 2900
+  },
+  "imxbjsus3g1nl": {
+   "date": "@D-4@",
+   "store": "예시 온라인몰",
+   "name": "돼지 앞다리살",
+   "type": "food",
+   "cat": "고기·해산물",
+   "qty": "600g",
+   "ship": 187,
+   "disc": 454,
+   "rid": "rimxbjsursjlb8",
+   "price": 9000
+  },
+  "imxbjsus8haqu": {
+   "date": "@D-4@",
+   "store": "예시 온라인몰",
+   "name": "달걀",
+   "type": "food",
+   "cat": "두부·계란·유제품",
+   "qty": "10개",
+   "ship": 1870,
+   "disc": 222,
+   "rid": "rimxbjsursjlb8",
+   "price": 4400
+  },
+  "imxbjsusc4i9b": {
+   "date": "@D-4@",
+   "store": "예시 온라인몰",
+   "name": "우유",
+   "type": "food",
+   "cat": "두부·계란·유제품",
+   "qty": "900ml",
+   "ship": 195,
+   "disc": 118,
+   "rid": "rimxbjsursjlb8",
+   "price": 2300
+  },
+  "imxbjsusgjehc": {
+   "date": "@D-4@",
+   "store": "예시 마트",
+   "name": "양파",
+   "type": "food",
+   "cat": "채소·과일",
+   "qty": "3개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsusg6q0y",
+   "price": 1500
+  },
+  "imxbjsusj05xh": {
+   "date": "@D-4@",
+   "store": "예시 마트",
+   "name": "사과",
+   "type": "food",
+   "cat": "채소·과일",
+   "qty": "3개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsusg6q0y",
+   "price": 4500
+  },
+  "imxbjsusohu6d": {
+   "date": "@D-4@",
+   "store": "예시 마트",
+   "name": "닭가슴살",
+   "type": "food",
+   "cat": "고기·해산물",
+   "qty": "4개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsusg6q0y",
+   "price": 6000
+  },
+  "imxbjsut9ksh3": {
+   "date": "@D-4@",
+   "store": "예시 마트",
+   "name": "그릭요거트",
+   "type": "food",
+   "cat": "두부·계란·유제품",
+   "qty": "400g",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsusg6q0y",
+   "price": 5500
+  },
+  "imxbjsute0bb2": {
+   "date": "@D-4@",
+   "store": "예시 마트",
+   "name": "바나나",
+   "type": "food",
+   "cat": "채소·과일",
+   "qty": "5개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsusg6q0y",
+   "price": 2000
+  },
+  "imxbjsutipceu": {
+   "date": "@D-2@",
+   "store": "예시 빵집",
+   "name": "통밀빵",
+   "type": "food",
+   "cat": "빵·곡류",
+   "qty": "1개",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsutias5i",
+   "price": 5000
+  },
+  "imxbjsutopydh": {
+   "date": "@D-2@",
+   "store": "예시 편의점",
+   "name": "휴지",
+   "type": "living",
+   "cat": "위생·미용",
+   "qty": "1팩",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsutorx8r",
+   "price": 6900
+  },
+  "imxbjsutpl4ug": {
+   "date": "@D-2@",
+   "store": "예시 편의점",
+   "name": "참치캔",
+   "type": "food",
+   "cat": "가공·소스",
+   "qty": "2캔",
+   "ship": 0,
+   "disc": 0,
+   "rid": "rimxbjsutorx8r",
+   "price": 3600
+  }
+ },
+ "meals": {
+  "@D-3@_dinner": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": true,
+   "skipped": false,
+   "costs": [],
+   "date": "@D-3@",
+   "slot": "dinner",
+   "title": "돼지고기김치찜",
+   "ings": [
+    {
+     "id": "imxbjsus30bpm",
+     "name": "돼지 앞다리살",
+     "emoji": "",
+     "qty": "300g",
+     "d": "돼지고기김치찜",
+     "f": 0.5,
+     "pc": 4367,
+     "pa": "600g",
+     "pr": 1
+    },
+    {
+     "id": "imxbjsush1imw",
+     "name": "양파",
+     "emoji": "",
+     "qty": "1개",
+     "d": "돼지고기김치찜",
+     "f": 0.3333333333333333,
+     "pc": 500,
+     "pa": "3개",
+     "pr": 1
+    }
+   ]
+  },
+  "@D-2@_breakfast": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": true,
+   "skipped": false,
+   "costs": [],
+   "date": "@D-2@",
+   "slot": "breakfast",
+   "title": "그릭요거트, 바나나",
+   "ings": [
+    {
+     "id": "imxbjsuta78ah",
+     "name": "그릭요거트",
+     "emoji": "",
+     "qty": "100g",
+     "d": "그릭요거트",
+     "f": 0.25,
+     "pc": 1375,
+     "pa": "400g",
+     "pr": 1
+    },
+    {
+     "id": "imxbjsutfdyyx",
+     "name": "바나나",
+     "emoji": "",
+     "qty": "1개",
+     "d": "바나나",
+     "f": 0.2,
+     "pc": 400,
+     "pa": "5개",
+     "pr": 1
+    }
+   ]
+  },
+  "@D-2@_dinner": {
+   "bento": false,
+   "extras": [],
+   "note": "배달",
+   "eaten": true,
+   "skipped": false,
+   "costs": [
+    {
+     "m": "치킨",
+     "c": 11000,
+     "a": 0,
+     "t": 22000
+    }
+   ],
+   "date": "@D-2@",
+   "slot": "dinner",
+   "title": "치킨",
+   "out": [
+    "치킨"
+   ],
+   "ings": []
+  },
+  "@D-2@_lunch": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": true,
+   "skipped": false,
+   "costs": [],
+   "date": "@D-2@",
+   "slot": "lunch",
+   "title": "두부계란덮밥",
+   "ings": [
+    {
+     "id": "imxbjsus9bvew",
+     "name": "달걀",
+     "emoji": "",
+     "qty": "2개",
+     "d": "두부계란덮밥",
+     "f": 0.2,
+     "pc": 1210,
+     "pa": "10개",
+     "pr": 1
+    }
+   ]
+  },
+  "@D-1@_dinner": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": true,
+   "skipped": false,
+   "costs": [
+    {
+     "m": "된장찌개",
+     "c": 2100,
+     "a": 0,
+     "t": 4200
+    }
+   ],
+   "date": "@D-1@",
+   "slot": "dinner",
+   "title": "된장찌개",
+   "ings": []
+  },
+  "@D-1@_lunch": {
+   "bento": true,
+   "extras": [],
+   "note": "",
+   "eaten": true,
+   "skipped": false,
+   "costs": [],
+   "date": "@D-1@",
+   "slot": "lunch",
+   "title": "알배기 야채찜",
+   "ings": [
+    {
+     "id": "imxbjsus0y9hv",
+     "name": "알배기",
+     "emoji": "",
+     "qty": "0.5통",
+     "d": "알배기 야채찜",
+     "f": 0.5,
+     "pc": 1471,
+     "pa": "1통",
+     "pr": 1
+    },
+    {
+     "id": "imxbjsus9bvew",
+     "name": "달걀",
+     "emoji": "",
+     "qty": "2개",
+     "d": "알배기 야채찜",
+     "f": 0.25,
+     "pc": 1210,
+     "pa": "8개",
+     "pr": 1
+    }
+   ]
+  },
+  "@D+0@_breakfast": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": false,
+   "skipped": false,
+   "costs": [],
+   "date": "@D+0@",
+   "slot": "breakfast",
+   "title": "통밀빵, 사과",
+   "ings": [
+    {
+     "id": "imxbjsutjtool",
+     "name": "통밀빵",
+     "emoji": "",
+     "qty": "반개",
+     "d": "통밀빵"
+    },
+    {
+     "id": "imxbjsusl9lvc",
+     "name": "사과",
+     "emoji": "",
+     "qty": "1개",
+     "d": "사과"
+    }
+   ]
+  },
+  "@D+0@_dinner": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": false,
+   "skipped": false,
+   "costs": [],
+   "date": "@D+0@",
+   "slot": "dinner",
+   "title": "제육볶음, 된장찌개",
+   "ings": [
+    {
+     "id": "imxbjsus30bpm",
+     "name": "돼지 앞다리살",
+     "emoji": "",
+     "qty": "300g",
+     "d": "제육볶음"
+    },
+    {
+     "id": "imxbjsush1imw",
+     "name": "양파",
+     "emoji": "",
+     "qty": "1개",
+     "d": "제육볶음"
+    },
+    {
+     "id": "n_50",
+     "name": "된장찌개",
+     "emoji": "",
+     "qty": "2인분",
+     "d": "된장찌개"
+    }
+   ]
+  },
+  "@D+1@_lunch": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": false,
+   "skipped": false,
+   "costs": [],
+   "date": "@D+1@",
+   "slot": "lunch",
+   "title": "청경채두부덮밥",
+   "ings": [
+    {
+     "id": "imxbjsuruewsf",
+     "name": "청경채",
+     "emoji": "",
+     "qty": "3송이",
+     "d": "청경채두부덮밥"
+    },
+    {
+     "id": "imxbjsurnp6ls",
+     "name": "두부",
+     "emoji": "",
+     "qty": "1모",
+     "d": "청경채두부덮밥"
+    },
+    {
+     "id": "imxbjsus9bvew",
+     "name": "달걀",
+     "emoji": "",
+     "qty": "2개",
+     "d": "청경채두부덮밥"
+    }
+   ]
+  },
+  "@D+2@_dinner": {
+   "bento": false,
+   "extras": [],
+   "note": "",
+   "eaten": false,
+   "skipped": false,
+   "costs": [],
+   "date": "@D+2@",
+   "slot": "dinner",
+   "title": "오이참치김밥",
+   "ings": [
+    {
+     "id": "imxbjsutqnjv7",
+     "name": "참치캔",
+     "emoji": "",
+     "qty": "1캔",
+     "d": "오이참치김밥"
+    },
+    {
+     "id": "n_55",
+     "name": "김밥김",
+     "emoji": "",
+     "qty": "4장",
+     "d": "오이참치김밥"
+    }
+   ]
+  }
+ },
+ "recipes": {
+  "r_ocha": {
+   "name": "오차즈케",
+   "req": "명란/연어/고등어",
+   "opt": "녹차, 김, 후리가케, 쯔유",
+   "stp": "밥",
+   "order": 1,
+   "added": "@D-30@"
+  },
+  "r_tofu": {
+   "name": "두부계란덮밥",
+   "req": "두부, 계란",
+   "opt": "양파, 파",
+   "stp": "밥, 간장",
+   "order": 2,
+   "added": "@D-30@"
+  },
+  "r_mala": {
+   "name": "마라샹궈",
+   "req": "소고기/양고기/돼지고기, 마라장",
+   "opt": "두부면/푸주, 흰목이버섯, 숙주, 청경채, 고수",
+   "stp": "",
+   "order": 3,
+   "added": "@D-30@"
+  },
+  "r_oi": {
+   "name": "오이참치김밥",
+   "req": "오이, 참치, 김",
+   "opt": "",
+   "stp": "밥, 마요네즈",
+   "order": 4,
+   "added": "@D-30@"
+  },
+  "r_stir": {
+   "name": "제육볶음",
+   "req": "돼지고기, 고추장",
+   "opt": "양파, 파, 마늘",
+   "stp": "간장, 설탕",
+   "order": 5,
+   "added": "@D-30@"
+  },
+  "r_steam": {
+   "name": "야채찜",
+   "req": "알배기/배추/청경채/양배추",
+   "opt": "미나리, 팽이버섯, 소고기/삼겹",
+   "stp": "",
+   "order": 6,
+   "added": "@D-30@"
+  },
+  "r_kimchi": {
+   "name": "돼지고기김치찜",
+   "req": "돼지고기, 김치",
+   "opt": "양파, 대파",
+   "stp": "",
+   "order": 7,
+   "added": "@D-30@"
+  },
+  "r_shabu": {
+   "name": "샤브샤브",
+   "req": "소고기/돼지고기, 배추/알배기/청경채/숙주/미나리",
+   "opt": "버섯, 두부, 칼국수",
+   "stp": "육수",
+   "order": 8,
+   "added": "@D-30@"
+  },
+  "r_pasta": {
+   "name": "스파게티",
+   "req": "스파게티",
+   "opt": "소고기/돼지고기/새우, 양파, 마늘, 버섯, 치즈",
+   "stp": "올리브유, 소금",
+   "order": 9,
+   "added": "@D-30@"
+  }
+ },
+ "shop": {
+  "s1": {
+   "name": "오이",
+   "qty": "2개",
+   "note": "김밥용",
+   "done": false,
+   "order": 1
+  },
+  "s2": {
+   "name": "대파",
+   "qty": "1단",
+   "note": "",
+   "done": false,
+   "order": 2
+  },
+  "s3": {
+   "name": "키친타월",
+   "qty": "1팩",
+   "note": "",
+   "done": true,
+   "order": 3
+  }
+ },
+ "fuel": {
+  "f1": {
+   "date": "@D-5@",
+   "station": "예시 주유소",
+   "kind": "보통휘발유",
+   "liters": 4.2,
+   "unit": 1650,
+   "amount": 6930,
+   "odo": 12480,
+   "full": "Y"
+  }
+ }
+};
 
   function day(offset) {
     var d = new Date();
     d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() + offset);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return d;
   }
-  function md(offset) { var s = day(offset).split('-'); return Number(s[1]) + '/' + Number(s[2]); }
-
-  function build() {
-    var o = 0;
-    function item(id, section, name, icon, amount, cost, extra) {
-      return Object.assign({
-        id: id, section: section, order: ++o, name: name, icon: icon, kind: 'text',
-        amount: amount, ratio: 0.5, color: '#B4B2A9', first: false, frozen: false, nc: false,
-        expiry: '', memo: '', cost: cost
-      }, extra || {});
+  function iso(o) { var d = day(o); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function md(o) { var d = day(o); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function fill(v) {
+    if (typeof v === 'string') {
+      return v.replace(/@D([+-]\d+)@/g, function (_, n) { return iso(Number(n)); })
+              .replace(/@M([+-]\d+)@/g, function (_, n) { return md(Number(n)); });
     }
-
-    var items = [
-      // 요리 (이미 만든 음식)
-      item('d_doenjang', 'cooked', '된장찌개', 'dish', '2인분', 4200, { portions: 2, expiry: day(2), memo: md(-1) + ' 저녁에 끓여서 반 남음' }),
-      // 채소·과일
-      item('d_bokchoy', 'veg', '청경채', 'leaf', '3송이', 1800, { expiry: day(1), first: true, memo: md(-4) + ' 구매 · 빨리 먹기' }),
-      item('d_cabbage', 'veg', '알배기', 'leaf', '반통', 1750, { expiry: day(4), memo: md(-4) + ' 구매' }),
-      item('d_onion', 'veg', '양파', 'root', '2개', 1000, { memo: md(-4) + ' 구매' }),
-      item('d_apple', 'veg', '사과', 'fruit', '3개', 4500, { expiry: day(6), memo: md(-4) + ' 구매' }),
-      item('d_kimchi', 'veg', '김치', 'leaf', '반통', 6000, { nc: true, memo: '집에서 받아 온 것' }),
-      // 고기
-      item('d_pork', 'meat', '돼지 앞다리살', 'meat', '300g', 4800, { expiry: day(0), memo: md(-4) + ' 구매 · 오늘 제육' }),
-      item('d_chicken', 'meat', '닭가슴살', 'meat', '3개', 4500, { frozen: true, memo: '냉동 · 하나씩 꺼내 쓰기' }),
-      // 두부·계란·유제품
-      item('d_tofu', 'dairy', '두부', 'egg', '1모', 2000, { expiry: day(-1), memo: md(-6) + ' 구매 · 기한 지남' }),
-      item('d_egg', 'dairy', '달걀', 'egg', '8개', 4000, { expiry: day(12), memo: md(-4) + ' 구매' }),
-      item('d_milk', 'dairy', '우유', 'drink', '-', 2900, { nc: true, expiry: day(3), memo: md(-4) + ' 구매 · 다 마시면 끝 표시' }),
-      item('d_yogurt', 'dairy', '그릭요거트', 'drink', '반통', 3200, { expiry: day(5), memo: '아침에 조금씩' }),
-      // 소스·가루
-      item('d_gochujang', 'sauce', '고추장', 'pack', '-', 0, { nc: true }),
-      item('d_soy', 'sauce', '간장', 'pack', '-', 0, { nc: true }),
-      // 간식·빵
-      item('d_bread', 'snack', '통밀빵', 'bread', '반개', 2500, { expiry: day(2), memo: md(-2) + ' 구매' }),
-      item('d_banana', 'snack', '바나나', 'fruit', '4개', 2400, { expiry: day(2) }),
-      // 식료품
-      item('d_tuna', 'pantry', '참치캔', 'pack', '2캔', 3600, { memo: '오이참치김밥용' }),
-      item('d_pasta', 'pantry', '스파게티면', 'grain', '-', 2500, { nc: true }),
-      item('d_gim', 'pantry', '김밥김', 'grain', '6장', 1800),
-      // 소분 재료 (접힌 칸)
-      item('d_garlic', 'portion', '다진마늘', 'root', '1팩', 3000, { frozen: true, nc: true }),
-      item('d_scallion', 'portion', '대파', 'leaf', '1통', 2000, { frozen: true, nc: true }),
-      // 상비 재료 (접힌 칸)
-      item('d_salt', 'staple', '소금', 'pack', '-', 0, { nc: true }),
-      item('d_sesame', 'staple', '참기름', 'pack', '-', 0, { nc: true })
-    ];
-
-    function buy(id, date, store, name, type, cat, qty, price, ship) {
-      return { id: id, date: date, store: store, name: name, type: type, cat: cat, qty: qty, ship: ship || 0, price: price };
-    }
-    var purchases = [
-      // 6일 전 동네 마트
-      buy('p1', day(-6), '예시 마트', '두부', 'food', '두부·계란·유제품', '1모', 2000),
-      buy('p2', day(-6), '예시 마트', '수세미', 'living', '주방용품', '2개', 3000),
-      // 4일 전 온라인 장보기 (배송비 3,000원을 5개 품목에 나눔)
-      buy('p3', day(-4), '예시 온라인몰', '청경채', 'food', '채소·과일', '3송이', 1200, 600),
-      buy('p4', day(-4), '예시 온라인몰', '알배기', 'food', '채소·과일', '1통', 2900, 600),
-      buy('p5', day(-4), '예시 온라인몰', '돼지 앞다리살', 'food', '고기·해산물', '600g', 9000, 600),
-      buy('p6', day(-4), '예시 온라인몰', '달걀', 'food', '두부·계란·유제품', '10개', 4400, 600),
-      buy('p7', day(-4), '예시 온라인몰', '우유', 'food', '두부·계란·유제품', '900ml', 2300, 600),
-      buy('p8', day(-4), '예시 마트', '양파', 'food', '채소·과일', '3개', 1500),
-      buy('p9', day(-4), '예시 마트', '사과', 'food', '채소·과일', '3개', 4500),
-      // 2일 전 빵집·편의점
-      buy('p10', day(-2), '예시 빵집', '통밀빵', 'food', '빵·곡류', '1개', 5000),
-      buy('p11', day(-2), '예시 편의점', '휴지', 'living', '위생·미용', '1팩', 6900)
-    ];
-
-    function meal(date, slot, title, extra) {
-      return Object.assign({
-        date: date, slot: slot, title: title, bento: false, ings: [], extras: [], note: '',
-        eaten: false, skipped: false, costs: []
-      }, extra || {});
-    }
-    // c = 1인 가격, t = 둘이 먹은 전체 가격
-    var meals = {};
-    function put(m) { meals[m.date + '_' + m.slot] = m; }
-    put(meal(day(-3), 'dinner', '돼지고기김치찜', { eaten: true, costs: [{ m: '돼지고기김치찜', c: 3600, t: 7200 }] }));
-    put(meal(day(-2), 'breakfast', '그릭요거트', { eaten: true, costs: [{ m: '그릭요거트', c: 800, t: 1600 }] }));
-    put(meal(day(-2), 'lunch', '두부계란덮밥', { eaten: true, costs: [{ m: '두부계란덮밥', c: 1500, t: 3000 }] }));
-    put(meal(day(-2), 'dinner', '치킨', { eaten: true, out: ['치킨'], costs: [{ m: '치킨', c: 11000, t: 22000 }], note: '배달' }));
-    put(meal(day(-1), 'lunch', '알배기 야채찜', { eaten: true, bento: true, costs: [{ m: '알배기 야채찜', c: 2100, t: 4200 }], note: '도시락' }));
-    put(meal(day(-1), 'dinner', '된장찌개', { eaten: true, costs: [{ m: '된장찌개', c: 2100, t: 4200 }] }));
-    // 오늘·내일 계획 (아직 안 먹음 → 냉장고에 '먹을 예정' 표시가 붙음)
-    put(meal(day(0), 'breakfast', '통밀빵, 사과', {
-      ings: [{ id: 'd_bread', name: '통밀빵', emoji: '', qty: '반개', d: '통밀빵' }, { id: 'd_apple', name: '사과', emoji: '', qty: '1개', d: '사과' }]
-    }));
-    put(meal(day(0), 'dinner', '제육볶음, 된장찌개', {
-      ings: [
-        { id: 'd_pork', name: '돼지 앞다리살', emoji: '', qty: '300g', d: '제육볶음' },
-        { id: 'd_onion', name: '양파', emoji: '', qty: '1개', d: '제육볶음' },
-        { id: 'd_doenjang', name: '된장찌개', emoji: '', qty: '2인분', d: '된장찌개' }
-      ]
-    }));
-    put(meal(day(1), 'lunch', '청경채두부덮밥', {
-      ings: [
-        { id: 'd_bokchoy', name: '청경채', emoji: '', qty: '3송이', d: '청경채두부덮밥' },
-        { id: 'd_tofu', name: '두부', emoji: '', qty: '1모', d: '청경채두부덮밥' },
-        { id: 'd_egg', name: '달걀', emoji: '', qty: '2개', d: '청경채두부덮밥' }
-      ]
-    }));
-    put(meal(day(2), 'dinner', '오이참치김밥', {
-      ings: [
-        { id: 'd_tuna', name: '참치캔', emoji: '', qty: '1캔', d: '오이참치김밥' },
-        { id: 'd_gim', name: '김밥김', emoji: '', qty: '4장', d: '오이참치김밥' }
-      ]
-    }));
-
-    var recipes = [
-      { id: 'r_ocha', name: '오차즈케', req: '명란/연어/고등어', opt: '녹차, 김, 후리가케, 쯔유', stp: '밥', order: 1 },
-      { id: 'r_tofu', name: '두부계란덮밥', req: '두부, 계란', opt: '양파, 파', stp: '밥, 간장', order: 2 },
-      { id: 'r_mala', name: '마라샹궈', req: '소고기/양고기/돼지고기, 마라장', opt: '두부면/푸주, 흰목이버섯, 숙주, 청경채, 고수', stp: '', order: 3 },
-      { id: 'r_oi', name: '오이김밥', req: '오이, 참치, 김', opt: '', stp: '밥, 마요네즈', order: 4 },
-      { id: 'r_stir', name: '제육볶음', req: '돼지고기, 고추장', opt: '양파, 파, 마늘', stp: '간장, 설탕', order: 5 },
-      { id: 'r_steam', name: '야채찜', req: '알배기/배추/청경채/양배추', opt: '미나리, 팽이버섯, 소고기/삼겹', stp: '', order: 6 },
-      { id: 'r_grill', name: '구운 고기', req: '삼겹살/소고기', opt: '쌈채소, 마늘, 오이', stp: '소금, 후추', order: 7 },
-      { id: 'r_shabu', name: '샤브샤브', req: '소고기/돼지고기, 배추/알배기/청경채/숙주/미나리', opt: '버섯, 두부, 칼국수', stp: '육수', order: 8 },
-      { id: 'r_pasta', name: '스파게티', req: '스파게티', opt: '소고기/돼지고기/새우, 양파, 마늘, 버섯, 치즈', stp: '올리브유, 소금', order: 9 }
-    ].map(function (r) { r.added = day(-30); return r; });
-
-    var shop = [
-      { id: 's1', name: '오이', qty: '2개', note: '김밥용', done: false, order: 1 },
-      { id: 's2', name: '대파', qty: '1단', note: '', done: false, order: 2 },
-      { id: 's3', name: '키친타월', qty: '1팩', note: '', done: true, order: 3 }
-    ];
-
-    var fuel = [
-      { id: 'f1', date: day(-5), station: '예시 주유소', kind: '보통휘발유', liters: 4.2, unit: 1650, amount: 6930, odo: 12480, full: 'Y' }
-    ];
-
-    return { items: items, purchases: purchases, meals: meals, recipes: recipes, shop: shop, fuel: fuel };
+    if (Array.isArray(v)) return v.map(fill);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function (k) { o[fill(k)] = fill(v[k]); }); return o; }
+    return v;
   }
+  function build() { return fill(DATA); }
 
   window.FRIDGE_DEMO = { build: build };
 })();
