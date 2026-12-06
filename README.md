@@ -224,5 +224,5 @@ scripts/          일정 동기화 스크립트 (Python)
 
 - [개발에 참고한 공식 문서 정리](docs/references/official-docs-gpt.md)
 - 영수증 글자 인식: [Tesseract.js](https://github.com/naptha/tesseract.js)와 한국어 학습 데이터(둘 다 Apache License 2.0), jsDelivr CDN에서 불러옴
-- 배너는 직접 만든 SVG이며, 글씨체 [Gaegu](https://fonts.google.com/specimen/Gaegu)·[Gamja Flower](https://fonts.google.com/specimen/Gamja+Flower)(SIL Open Font License)를 썼습니다.
+- 배너는 직접 만든 SVG이며, 글씨체 [Gaegu](https://fonts.google.com/specimen/Gaegu)·[Gamja Flower](https://fonts.google.com/specimen/Gamja+Flower)·[Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR)을 쓴 글자만 담아 넣었습니다. 앱 글씨체는 [Jua](https://fonts.google.com/specimen/Jua)·Noto Sans KR입니다. (모두 SIL Open Font License)
 - [MIT License](LICENSE) © 2026 khj1870-robotics
