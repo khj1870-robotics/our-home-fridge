@@ -34,7 +34,7 @@
 
 데이터는 [`app/demo-data.js`](../app/demo-data.js)에 있습니다.
 
-- 데모를 처음 상태로 다시 채우기: `/app/?reset`
+- 데모를 처음 상태로 다시 채우기: 화면의 **데모 초기화** 버튼 또는 `/app/?reset`
 - 데모 저장소 비우기: `/app/?empty`
 - 개인용 저장소 비우기: `/app/?mode=personal&reset`
 
