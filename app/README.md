@@ -1,8 +1,8 @@
 # 앱 코드 (독립 실행 버전)
 
 - 공개 주소: https://khj1870-robotics.github.io/our-home-fridge/
-- `index.html` : 본 앱(Claude 아티팩트) 화면 코드. 실제 이름은 '나'·'룸메'로 바꿈
-- `demo-data.js` : 처음 열 때 들어가는 예시 데이터 (오늘 날짜 기준). `?reset` 으로 되돌리기, `?empty` 로 빈 냉장고
+- `index.html` : 본 앱의 최신 개발판(테스트 사본, 돈 계산 개편 포함) 화면 코드. 실제 이름은 '나'·'룸메'로 바꾸고, 영수증 사진이 분석 창에 안 들어가던 버그(함수 이름 겹침)를 고침
+- `demo-data.js` : 처음 열 때 들어가는 예시 데이터 (오늘 날짜 기준). 앱의 영수증 반영·먹음 처리를 실제로 돌려 만든 것. `?reset` 으로 되돌리기, `?empty` 로 빈 냉장고
 - `v2/` : 디자인 버전2 시안 (저장·계산 연결 전)
 - `standalone.js` : Claude 밖에서 돌리기 위한 어댑터
   - `window.claude.use('db')` → 브라우저 IndexedDB 저장 (collection/doc/set/update/delete/get/onSnapshot)

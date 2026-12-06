@@ -122,7 +122,7 @@ python3 -m http.server 8000
 | 독립 실행 버전 (`app/`) | 공개 · 기능 시연용 | 브라우저 저장소(IndexedDB) | 예시 결과 (아래 참고) |
 | 디자인 버전2 (`app/v2/`) | 디자인 시안 · 진행 중 | 글씨 크기 설정만 저장 | 없음 |
 
-- 독립 실행 버전은 본 앱과 같은 화면 코드에 [`app/standalone.js`](app/standalone.js) 어댑터만 더한 것입니다. 어댑터가 Claude 저장소 대신 IndexedDB에 저장합니다.
+- 독립 실행 버전은 본 앱의 최신 개발판(돈 계산 개편: 영수증 연결, 할인·배송비 배분, 버린 돈)과 같은 화면 코드에 [`app/standalone.js`](app/standalone.js) 어댑터만 더한 것입니다. 어댑터가 Claude 저장소 대신 IndexedDB에 저장합니다.
 - 독립 실행 버전의 📷 영수증 인식은 **실제 AI가 아닙니다.** 어떤 사진을 넣어도 [예시 영수증](data/sample/README.md)(두부·달걀·수세미, 9,000원) 결과를 돌려줍니다. 확정하면 냉장고와 가계부가 채워지는 흐름을 그대로 시연할 수 있습니다.
 - 본 앱은 Claude 계정으로 로그인해야 저장된 데이터와 실제 영수증 인식을 쓸 수 있습니다.
 - **기능 시연은 [독립 실행 버전](https://khj1870-robotics.github.io/our-home-fridge/app/)**, **새 디자인은 [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/)**에서 봅니다. 버전2는 아래 탭바·병아리 버튼·소진 미션 메모·설정 화면을 새로 그린 시안입니다. 아직 저장과 계산이 연결되지 않아서, 재료를 넣어도 새로고침하면 사라집니다. 기능을 버전2 화면으로 옮기는 것이 다음 작업입니다.
@@ -134,9 +134,9 @@ python3 -m http.server 8000
 
 | 칸 | 들어 있는 것 |
 | --- | --- |
-| 🥬 냉장고 | 재료 23개. 오늘이 기한인 돼지 앞다리살, 기한이 지난 두부, 처리 1순위(❗) 청경채, 냉동 닭가슴살, 남은 양을 세지 않는 우유·김치, 소분·상비 재료 |
-| 📝 식단표 | 지난 3일 동안 먹은 끼니 6개(외식 치킨·도시락 포함), 오늘 아침·저녁, 내일 점심, 모레 저녁 계획 |
-| 💰 가계부 | 가게 5곳에서 산 11건(온라인 장보기 배송비 3,000원 포함), 주유 1건 |
+| 🥬 냉장고 | 재료 23개. 오늘이 기한인 돼지 앞다리살, 기한이 지난 두부, 처리 1순위(❗) 청경채, 냉동 닭가슴살, 소분·상비 재료. 산 재료는 모두 영수증 품목과 연결되어 있어 남은 양만큼의 값이 자동으로 계산됨 |
+| 📝 식단표 | 지난 3일 동안 먹은 끼니 6개(외식 치킨·도시락 포함, 실제로 먹음 처리해서 재고가 줄어 있음), 오늘 아침·저녁, 내일 점심, 모레 저녁 계획 |
+| 💰 가계부 | 영수증 5장 15건(온라인 장보기의 배송비 3,000원·쿠폰 할인 1,000원을 품목별로 나눔), 주유 1건 |
 | 📖 레시피북·🛒 장바구니 | 레시피 9개, 장 볼 것 3개 |
 
 - 처음 상태로 되돌리기: 주소 끝에 `?reset`을 붙여 엽니다. → `…/our-home-fridge/app/?reset`
@@ -154,8 +154,8 @@ python3 -m http.server 8000
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><img src="docs/images/screens/01-fridge.png" alt="냉장고 탭" width="230"><br><sub><b>냉장고 탭</b><br>요리 → 채소 → 고기 → 두부·계란 순.<br>빨리 먹어야 하는 칸이 위에 있어요</sub></td>
-<td align="center" valign="top" width="33%"><img src="docs/images/screens/02-item-bubble.png" alt="재료 말풍선" width="230"><br><sub><b>재료를 누르면</b><br>남은 양·다 씀·먼저 먹기·식단에 넣기·<br>유통기한·냉동 나누기·버리기</sub></td>
-<td align="center" valign="top" width="33%"><img src="docs/images/screens/11-fridge-after.png" alt="먹은 뒤 냉장고" width="230"><br><sub><b>먹고 나면 자동으로 빠짐</b><br>⑥에서 먹음 처리 후: 앞다리살·된장찌개가<br>빠지고 양파는 2개 → 1개</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/images/screens/02-item-bubble.png" alt="재료 말풍선" width="230"><br><sub><b>재료를 누르면</b><br>먼저 먹기·유통기한·다 씀·버리기.<br>연필을 누르면 상세 편집</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/images/screens/11-fridge-after.png" alt="먹은 뒤 냉장고" width="230"><br><sub><b>먹고 나면 자동으로 빠짐</b><br>④에서 먹음 처리 후: 앞다리살·된장찌개가<br>빠지고 양파는 2개 → 1개</sub></td>
 </tr>
 </table>
 
@@ -168,7 +168,7 @@ python3 -m http.server 8000
 <table>
 <tr>
 <td align="center" valign="top" width="33%"><img src="docs/images/screens/03-camera-menu.png" alt="카메라 버튼" width="230"><br><sub><b>📷 버튼</b><br>카메라로 찍기 또는 앨범에서 고르기</sub></td>
-<td align="center" valign="top" width="33%"><img src="docs/images/screens/05-receipt-result.png" alt="분석 결과" width="230"><br><sub><b>분석하기 → 결과 확인</b><br>품목·가격을 고치거나 체크를 빼고<br>식재료는 냉장고 칸에도 넣기</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/images/screens/05-receipt-result.png" alt="분석 결과" width="230"><br><sub><b>분석하기 → 결과 확인</b><br>품목·가격·전체 할인을 고치거나<br>체크를 빼고, 식재료는 냉장고에도 넣기</sub></td>
 <td align="center" valign="top" width="33%"><img src="docs/images/screens/06-receipt-applied.png" alt="반영 완료" width="230"><br><sub><b>맞아요, 반영</b><br>가계부에 3개, 냉장고에 두부·달걀 2개가<br>들어가고 장바구니의 같은 품목은 정리</sub></td>
 </tr>
 </table>
@@ -181,7 +181,7 @@ python3 -m http.server 8000
 <tr>
 <td align="center" valign="top" width="33%"><img src="docs/images/screens/07-plan.png" alt="식단표" width="230"><br><sub><b>식단표 탭</b><br>어제·오늘·내일을 한 화면에.<br>아래에는 먼저 먹을 재료와 메뉴 추천</sub></td>
 <td align="center" valign="top" width="33%"><img src="docs/images/screens/08-meal-menu.png" alt="끼니 메뉴" width="230"><br><sub><b>끼니 칸을 누르면</b><br>먹음 · 복제 · 편집 · 삭제</sub></td>
-<td align="center" valign="top" width="33%"><img src="docs/images/screens/09-meal-detail.png" alt="끼니 상세" width="230"><br><sub><b>편집(상세창)</b><br>메뉴별 인분, 쓸 재료, 건너뜀·재료 수정</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/images/screens/09-meal-detail.png" alt="끼니 상세" width="230"><br><sub><b>편집(상세창)</b><br>메뉴별 인분과 1인 가격,<br>쓸 재료, 건너뜀·재료 수정</sub></td>
 </tr>
 </table>
 

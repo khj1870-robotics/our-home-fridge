@@ -169,6 +169,7 @@
     json: function (_prompt, opts) {
       return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () {
+          if (window.__SAMPLE_OVERRIDE) { resolve(window.__SAMPLE_OVERRIDE); return; }
           resolve({
             notes: '독립 실행 버전이라 실제 AI 대신 예시 영수증 결과를 보여 줘요. 틀린 칸은 고쳐서 확정하세요.',
             receipts: [{
