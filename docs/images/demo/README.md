@@ -1,5 +1,6 @@
-# Demo screenshots
+# README images
 
-Screenshots in this folder are captured from the standalone app using
-`app/demo-data.js`. They illustrate the current fictional demo data and are not
-photos of real receipts or household records.
+- `gifs/`: screen recordings of the standalone demo (`app/demo-data.js`), 414×920 CSS px, recorded after the app web fonts loaded. The receipt scene uses on-device OCR.
+- `demo/03-fridge.png`: full fridge screen of the demo.
+
+All data shown is fictional.
