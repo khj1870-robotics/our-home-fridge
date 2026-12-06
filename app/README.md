@@ -27,7 +27,7 @@ python3 -m http.server 8000
 
 ## 사진 분석
 
-`config.js`에는 공개 가능한 Worker 주소만 설정합니다. Gemini API 키는 저장소에 넣지 말고 Cloudflare Worker secret으로 등록합니다. 현재 코드의 요청 경로는 `workers/receipt-ai.js`이며, 설정된 Worker 주소가 동작하지 않으면 브라우저 OCR로 자동 전환되지는 않습니다. 기기 내 OCR을 사용하려면 `config.js`의 `RECEIPT_AI_URL`을 빈 문자열로 설정해야 합니다.
+`config.js`에는 공개 가능한 Worker 주소만 설정합니다. Gemini API 키는 저장소에 넣지 말고 Cloudflare Worker secret으로 등록합니다. 현재 코드의 요청 경로는 `workers/receipt-ai.js`입니다. 연결·서버 오류가 발생하면 기기 내 OCR로 자동 재시도하며, 결과에 이를 표시합니다. 기기 내 OCR만 사용하려면 `config.js`의 `RECEIPT_AI_URL`을 빈 문자열로 설정하세요.
 
 Worker를 배포할 때 `workers/wrangler.toml`의 Worker 설정과 허용 Origin을 확인하고, `workers/`에서 다음 명령을 사용합니다.
 
@@ -43,6 +43,6 @@ Worker는 사진 최대 4장과 요청 크기 제한, IP별 edge rate limit을 �
 - `index.html`: 앱 화면과 주요 기능
 - `standalone.js`: 브라우저 IndexedDB 저장 및 사진 분석 어댑터
 - `demo-data.js`: 작은 가상 데모 데이터
-- `receipt-ocr.js`: Worker 주소가 비어 있을 때 사용하는 기기 내 OCR
+- `receipt-ocr.js`: Worker 미설정 또는 연결·서버 오류 시 재시도하는 기기 내 OCR
 - `config.js`: 공개 Worker 주소
 - `v2/`: 현재 기능과 별개인 디자인 시안

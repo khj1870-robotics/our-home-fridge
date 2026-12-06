@@ -57,11 +57,11 @@
 
 설치·로그인 없이 휴대폰 브라우저로 엽니다.
 
-- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 간단한 가상 데이터로 시작합니다. 냉장고 재료 4개, 영수증 1장, 예정 끼니 1개가 들어 있습니다.
+- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 간단한 가상 데이터로 시작합니다. 냉장고 재료 2개, 품목 2개가 담긴 영수증 1장, 예정 끼니 1개가 들어 있습니다.
 - **[개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)** 은 빈 상태로 열리며, 데모와 저장소가 분리되어 있습니다.
 - 두 버전 모두 해당 브라우저(IndexedDB)에만 저장됩니다. 기기 간 동기화·클라우드 백업은 없습니다.
 - 데모 초기화는 `?reset`, 데모 비우기는 `?empty`, 개인용 비우기는 `?mode=personal&reset`을 주소에 붙입니다.
-- 📷 현재 공개 설정은 영수증 사진을 Gemini Worker로 보내 분석합니다. Worker 주소를 설정하지 않으면 기기 내 Tesseract.js OCR과 규칙 기반 분석을 사용합니다. 사진 분석 결과는 사람이 확인·수정한 뒤에만 저장됩니다. ([AI 사용 범위](docs/ai.md))
+- 📷 현재 공개 설정은 영수증 사진을 Gemini Worker로 보내 분석합니다. 연결·서버 오류가 나면 기기 내 Tesseract.js OCR로 다시 분석하고 화면에 안내합니다. 사진 분석 결과는 사람이 확인·수정한 뒤에만 저장됩니다. ([AI 사용 범위](docs/ai.md))
 - 영수증이 없으면 [테스트용 영수증 사진](data/sample/README.md#테스트용-영수증-사진)으로 해 보세요.
 
 <details>
@@ -365,7 +365,7 @@ scripts/          일정 동기화 스크립트 (Python)
 
 | 어디에 | 무엇을 |
 | --- | --- |
-| 앱 안 | 영수증·주유 사진 읽기: 공개 버전은 Gemini Worker(주소를 비우면 기기 내 OCR), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
+| 앱 안 | 영수증·주유 사진 읽기: 공개 버전은 Gemini Worker(주소를 비우거나 연결·서버 오류가 나면 기기 내 OCR로 재시도), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
 | 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: PR 리뷰(예정) |
 
 자세한 내용은 [AI 사용 범위](docs/ai.md)에 있습니다.
