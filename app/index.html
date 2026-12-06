@@ -5089,7 +5089,7 @@ function cleanAna(data){
   });
   return out;
 }
-var ERR_COPY={not_granted:'Claude 사용을 허용하지 않아서 분석할 수 없어요.',rate_limited:'잠시 뒤에 다시 해 주세요. 요청이 너무 많거나 사용 한도에 닿았어요.',image_rejected:'읽을 수 없는 사진이 있어요. 다른 사진으로 바꿔 보세요.',invalid_json:'사진을 읽었지만 정리하지 못했어요. 다시 분석해 보세요.',refused:'이 사진은 분석할 수 없어요.',upstream_error:'분석 중에 연결이 끊겼어요. 다시 시도해 주세요.',session_expired:'다시 로그인해 주세요.',images_unavailable:'이 화면에서는 사진 분석을 쓸 수 없어요.',empty_completion:'결과가 비어 있어요. 다른 사진으로 시도해 보세요.'};
+var ERR_COPY={not_granted:'Claude 사용을 허용하지 않아서 분석할 수 없어요.',rate_limited:'잠시 뒤에 다시 해 주세요. 요청이 너무 많거나 사용 한도에 닿았어요.',image_rejected:'읽을 수 없는 사진이 있어요. 다른 사진으로 바꿔 보세요.',invalid_json:'사진을 읽었지만 정리하지 못했어요. 다시 분석해 보세요.',refused:'이 사진은 분석할 수 없어요.',upstream_error:'분석 중에 연결이 끊겼어요. 다시 시도해 주세요.',ocr_fallback_failed:'Gemini 연결과 기기 내 OCR 모두 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',session_expired:'다시 로그인해 주세요.',images_unavailable:'이 화면에서는 사진 분석을 쓸 수 없어요.',empty_completion:'결과가 비어 있어요. 다른 사진으로 시도해 보세요.'};
 async function analyze(){
   if(!photoOK()||!photos.length||anaBusy)return;
   anaBusy=true;ana=null;$('#as-res').innerHTML='';
@@ -5099,7 +5099,7 @@ async function analyze(){
   try{
     var data=await sampleFn.json(buildPrompt(),{images:photos.map(function(p){return p.file;}),signal:anaCtl.signal,cache:false});
     ana=cleanAna(data);
-    if(!ana.receipts.length&&!ana.fuel.length){setMsg('품목을 찾지 못했어요. 글자가 잘 보이게 다시 찍어 보세요.',true);}
+    if(!ana.receipts.length&&!ana.fuel.length){setMsg([ana.notes,'품목을 찾지 못했어요. 글자가 잘 보이게 다시 찍어 보세요.'].filter(Boolean).join(' '),true);}
     else{setMsg(ana.notes||'');renderRes();}
   }catch(e){
     var c=e&&e.code;

@@ -237,7 +237,21 @@
     json: function (prompt, opts) {
       if (window.__SAMPLE_OVERRIDE) return Promise.resolve(window.__SAMPLE_OVERRIDE); /* 예시 데이터 만들 때만 씀 */
       var files = (opts && opts.images) || [];
-      if (window.RECEIPT_AI_URL) return readWithAI(files, prompt, opts && opts.signal);
+      if (window.RECEIPT_AI_URL) return readWithAI(files, prompt, opts && opts.signal).catch(function (aiError) {
+        if (!window.ReceiptOCR || aiError.name === 'AbortError' || aiError.code !== 'upstream_error') throw aiError;
+        console.warn('Gemini 연결에 실패해 기기 내 OCR로 다시 분석합니다.', aiError);
+        return window.ReceiptOCR.read(files, { signal: opts && opts.signal }).then(function (result) {
+          return Object.assign({}, result, {
+            notes: ['Gemini 연결이 원활하지 않아 기기 내 OCR로 다시 분석했어요.', result.notes].filter(Boolean).join(' ')
+          });
+        }).catch(function (ocrError) {
+          if (ocrError && ocrError.name === 'AbortError') throw ocrError;
+          console.error(ocrError);
+          var fallbackError = new Error('Gemini 연결과 기기 내 OCR 모두 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+          fallbackError.code = 'ocr_fallback_failed';
+          throw fallbackError;
+        });
+      });
       if (!window.ReceiptOCR) { var e0 = new Error('OCR 없음'); e0.code = 'upstream_error'; return Promise.reject(e0); }
       return window.ReceiptOCR.read(files, { signal: opts && opts.signal }).catch(function (e) {
         if (e && e.code === 'aborted') throw e;
