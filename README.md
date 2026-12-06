@@ -229,7 +229,7 @@ scripts/          일정 동기화 스크립트 (Python)
 | 어디에 | 무엇을 |
 | --- | --- |
 | 앱 안 | 영수증·주유 사진 읽기만. 공개 버전은 Gemini Worker(안 되면 기기 안 OCR), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 해요 |
-| 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: PR 리뷰(예정) |
+| 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: 데모·영수증 기능 보완, README 사용법·화면 캡처 정리 |
 
 자세한 내용은 [AI 사용 범위](docs/ai.md)에 있습니다.
 
