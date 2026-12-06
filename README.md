@@ -98,13 +98,33 @@
 
 ## 🚀 실행 방법
 
+### 바로 열기 (설치·로그인 없음)
+
+👉 **https://khj1870-robotics.github.io/our-home-fridge/**
+
+휴대폰에서 열면 가장 잘 보입니다. 데이터는 그 기기의 브라우저 안(IndexedDB)에만 저장되고, 서버로 보내지 않습니다.
+
+### 내 컴퓨터에서 열기
+
+```bash
+git clone https://github.com/khj1870-robotics/our-home-fridge.git
+cd our-home-fridge
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000/app/ 열기
+```
+
+`app/index.html` 파일을 브라우저로 바로 열어도 동작합니다.
+
+### 버전 구분
+
 | 버전 | 상태 | 저장 | 영수증 인식 |
 | --- | --- | --- | --- |
-| 본 앱 (Claude 아티팩트) | 사용 중 | Claude 아티팩트 저장소 | Claude 내장 AI |
-| 독립 실행 버전 (`app/`) | 만드는 중 | 브라우저 저장소(IndexedDB) | 직접 입력 또는 예시 결과 |
+| 본 앱 (Claude 아티팩트) | 사용 중 | Claude 아티팩트 저장소 | Claude 내장 AI (실제 인식) |
+| 독립 실행 버전 (`app/`) | 공개 | 브라우저 저장소(IndexedDB) | 예시 결과 (아래 참고) |
 
-- 본 앱은 Claude 계정으로 로그인해야 저장된 데이터와 영수증 인식을 쓸 수 있습니다.
-- 평가자와 누구나 로그인 없이 열어 볼 수 있도록 **독립 실행 버전**을 만들고 있습니다. 완성되면 `app/index.html`을 브라우저로 여는 방법과 GitHub Pages 주소를 이곳에 적습니다.
+- 독립 실행 버전은 본 앱과 같은 화면 코드에 [`app/standalone.js`](app/standalone.js) 어댑터만 더한 것입니다. 어댑터가 Claude 저장소 대신 IndexedDB에 저장합니다.
+- 독립 실행 버전의 📷 영수증 인식은 **실제 AI가 아닙니다.** 어떤 사진을 넣어도 [예시 영수증](data/sample/README.md)(두부·달걀·수세미, 9,000원) 결과를 돌려줍니다. 확정하면 냉장고와 가계부가 채워지는 흐름을 그대로 시연할 수 있습니다.
+- 본 앱은 Claude 계정으로 로그인해야 저장된 데이터와 실제 영수증 인식을 쓸 수 있습니다.
 - 실제 영수증·식단·이름은 저장소에 올리지 않고, `data/sample/`의 예시 데이터로 시연합니다.
 
 독립판의 [제출 일정과 완료 기준](app/README.md), [가상 영수증과 예상 결과](data/sample/README.md)를 함께 확인할 수 있습니다.
