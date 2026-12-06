@@ -50,6 +50,18 @@
         section: 'pantry', order: 1, name: '쌀', icon: 'grain', kind: 'text',
         amount: '1kg', ratio: 0.5, color: '#B4B2A9', first: false, frozen: false,
         expiry: '', memo: '', pid: 'p-rice', cost: 4000
+      },
+      cookedStew: {
+        section: 'cooked', order: 1, name: '버섯두부찌개', icon: 'dish', emoji: '🍲', kind: 'text',
+        amount: '2인분', portions: 2, ratio: 0.5, color: '#B4B2A9', first: true, frozen: false,
+        expiry: '@D+2@', memo: '오늘 조리 2인분 · 약 2,250원', cost: 2250, sh: true, rem: 1,
+        pend: [{ id: 'tofu', f: 0.5 }, { id: 'mushroom', f: 0.5 }]
+      },
+      cookedChicken: {
+        section: 'cooked', order: 2, name: '닭가슴살애호박볶음', icon: 'dish', emoji: '🍲', kind: 'text',
+        amount: '2인분', portions: 2, ratio: 0.5, color: '#B4B2A9', first: true, frozen: false,
+        expiry: '@D+2@', memo: '오늘 조리 2인분 · 약 3,000원', cost: 3000, sh: true, rem: 1,
+        pend: [{ id: 'chicken', f: 0.5 }, { id: 'zucchini', f: 0.5 }]
       }
     },
     purchases: {

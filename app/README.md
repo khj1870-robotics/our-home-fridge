@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 ## 데모 초기화
 
-- `/app/?reset`: 데모를 처음 상태로 다시 채움
+- 화면의 **데모 초기화** 버튼 또는 `/app/?reset`: 데모를 처음 상태로 다시 채움
 - `/app/?empty`: 데모 저장소를 비움
 - `/app/?mode=personal&reset`: 개인용 저장소를 비움
 

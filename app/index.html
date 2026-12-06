@@ -1609,6 +1609,8 @@ body.dialing #b-cook,body.dialing #b-shop{z-index:46}
 .cdial.chick button:active .di{transform:translateY(3px);box-shadow:0 1px 0 #D99A00}
 .cdial.chick button:disabled{opacity:.5!important}
 .testbar{margin:0 0 10px;padding:6px 10px;border:1px dashed var(--warn);border-radius:6px;background:var(--head);color:var(--warn);font-size:12px;font-weight:500;text-align:center}
+.demo-tools{display:flex;justify-content:flex-end;margin:-7px 0 8px}
+.demo-reset{padding:3px 6px;border:0;background:transparent;color:var(--fg2);font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 </style>
 
 <div class="scal" aria-hidden="true"></div>
@@ -1629,6 +1631,9 @@ body.dialing #b-cook,body.dialing #b-shop{z-index:46}
     <button type="button" role="tab" id="t-hist" aria-controls="p-hist" aria-selected="false">지난 식단</button>
     <button type="button" role="tab" id="t-ledger" aria-controls="p-ledger" aria-selected="false">가계부</button>
   </nav>
+  <div class="demo-tools" id="demo-tools" hidden>
+    <button type="button" class="demo-reset" id="demo-reset">데모 초기화</button>
+  </div>
 
   <section id="p-ledger" role="tabpanel" aria-labelledby="t-ledger" hidden>
     <div class="mn">
@@ -3889,7 +3894,7 @@ function submitAdd(){
   addMenus(d,s,inp.value,($('#bub-cost')||{}).value);
 }
 /* a small in-page confirm dialog (the browser's own confirm can be blocked inside the page frame) */
-function confirmDlg(msg,ok){
+function confirmDlg(msg,ok,yesLabel){
   var o=document.getElementById('cfm');
   if(!o){
     o=document.createElement('div');o.id='cfm';o.className='cfm';o.hidden=true;o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');
@@ -3902,7 +3907,19 @@ function confirmDlg(msg,ok){
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!o.hidden){o.hidden=true;o._ok=null;}});
   }
-  o.querySelector('.cmsg').textContent=msg;o._ok=ok;o.hidden=false;
+  o.querySelector('.cmsg').textContent=msg;o.querySelector('.cyes').textContent=yesLabel||'삭제';o._ok=ok;o.hidden=false;
+}
+var demoTools=document.getElementById('demo-tools');
+if(window.claude&&window.claude.standalone&&new URLSearchParams(location.search).get('mode')!=='personal'){
+  demoTools.hidden=false;
+  document.getElementById('demo-reset').addEventListener('click',function(){
+    confirmDlg('데모 데이터를 초기화하고 기본 예시로 다시 채울까요? 개인용 데이터는 바뀌지 않습니다.',function(){
+      var next=new URL(location.href);
+      next.searchParams.delete('empty');
+      next.searchParams.set('reset','');
+      location.assign(next.toString());
+    },'초기화');
+  });
 }
 function bubbleHTML(){
   var m=selMeal(), slot='';
