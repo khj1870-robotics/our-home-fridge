@@ -14,7 +14,7 @@
   if (window.claude && window.claude.use) return; // Claude 아티팩트 안에서는 원래 것을 씀
 
   var PERSONAL_MODE = new URLSearchParams(location.search).get('mode') === 'personal';
-  var DB_NAME = PERSONAL_MODE ? 'our-home-fridge-personal' : 'our-home-fridge-demo-v2';
+  var DB_NAME = PERSONAL_MODE ? 'our-home-fridge-personal' : 'our-home-fridge-demo-v3';
   var STORE = 'docs';
   var dbp = null;
 
@@ -262,7 +262,7 @@
   };
 
   /* 데모는 처음 한 번 채우고, 개인용은 빈 채로 시작합니다. 초기화 플래그는 저장소별로 분리합니다. */
-  var SEED_FLAG = PERSONAL_MODE ? 'our-home-fridge-seeded-personal' : 'our-home-fridge-seeded-demo-v2';
+  var SEED_FLAG = PERSONAL_MODE ? 'our-home-fridge-seeded-personal' : 'our-home-fridge-seeded-demo-v3';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function clearAll() { return tx('readwrite', function (s) { return reqP(s.clear()); }); }
