@@ -1,6 +1,18 @@
-# 앱 코드
+# 앱 코드 (독립 실행 버전)
 
-독립 실행 버전(저장을 IndexedDB로 교체)을 만들면서 이 폴더로 옮깁니다. 지금 쓰는 본 앱은 Claude 아티팩트에서 동작합니다.
+- 공개 주소: https://khj1870-robotics.github.io/our-home-fridge/
+- `index.html` : 본 앱(Claude 아티팩트) 화면 코드. 실제 이름은 '나'·'룸메'로 바꿈
+- `standalone.js` : Claude 밖에서 돌리기 위한 어댑터
+  - `window.claude.use('db')` → 브라우저 IndexedDB 저장 (collection/doc/set/update/delete/get/onSnapshot)
+  - `window.claude.use('sample')` → 실제 AI 대신 `data/sample` 예시 영수증 결과 반환
+  - Claude 아티팩트 안에서는 아무것도 바꾸지 않음 (원래 기능을 그대로 씀)
+
+## 시연 순서
+
+1. 공개 주소를 휴대폰으로 연다.
+2. 노란 📷 버튼 → 아무 사진이나 고른다 → 분석 → 확정. 두부·달걀이 냉장고에, 9,000원이 가계부에 들어간다.
+3. 식단표에서 저녁 칸에 두부·달걀을 넣고 '먹음'을 누른다.
+4. 새로고침해도 데이터가 남아 있는지 확인한다.
 
 ## 12월 6일 제출까지의 완료 기준
 
