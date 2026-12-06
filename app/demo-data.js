@@ -100,6 +100,22 @@
       'p-rice': {
         date: '@D-5@', store: '예시 마트', name: '쌀', type: 'food',
         cat: '빵·곡류', qty: '1kg', ship: 0, disc: 0, rid: 'demo-receipt', price: 4000
+      },
+      'p-detergent': {
+        date: '@D-5@', store: '예시 마트', name: '주방세제', type: 'living',
+        cat: '세제·청소', qty: '1개', ship: 0, disc: 0, rid: 'demo-receipt', price: 3500
+      },
+      'p-sponge': {
+        date: '@D-5@', store: '예시 마트', name: '수세미', type: 'living',
+        cat: '주방용품', qty: '2개', ship: 0, disc: 0, rid: 'demo-receipt', price: 2000
+      },
+      'p-tissue': {
+        date: '@D-3@', store: '예시 생활용품점', name: '두루마리 휴지', type: 'living',
+        cat: '위생·미용', qty: '30롤', ship: 0, disc: 0, rid: 'demo-receipt-2', price: 9900
+      },
+      'p-zipbag': {
+        date: '@D-3@', store: '예시 생활용품점', name: '지퍼백', type: 'living',
+        cat: '주방용품', qty: '1팩', ship: 0, disc: 0, rid: 'demo-receipt-2', price: 2800
       }
     },
     meals: {

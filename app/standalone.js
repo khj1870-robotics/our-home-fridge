@@ -262,7 +262,7 @@
   };
 
   /* 데모는 처음 한 번 채우고, 개인용은 빈 채로 시작합니다. 초기화 플래그는 저장소별로 분리합니다. */
-  var SEED_FLAG = PERSONAL_MODE ? 'our-home-fridge-seeded-personal' : 'our-home-fridge-seeded-demo-v4';
+  var SEED_FLAG = PERSONAL_MODE ? 'our-home-fridge-seeded-personal' : 'our-home-fridge-seeded-demo-v5';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function clearAll() { return tx('readwrite', function (s) { return reqP(s.clear()); }); }
@@ -289,7 +289,9 @@
       if (reset || (empty && params.has('empty'))) return clearAll().then(function () { lsSet(SEED_FLAG, empty ? 'empty' : ''); });
     }).then(function () {
       if (lsGet(SEED_FLAG)) return;
-      return countAll().then(function (n) {
+      /* 예전 버전 예시 데이터가 남아 있으면 새 예시 데이터로 바꿈 (데모 모드만) */
+      var oldDemo = !PERSONAL_MODE && ['our-home-fridge-seeded', 'our-home-fridge-seeded-demo-v2', 'our-home-fridge-seeded-demo-v3', 'our-home-fridge-seeded-demo-v4'].some(function (k) { return lsGet(k) === '1'; });
+      return (oldDemo ? clearAll() : Promise.resolve()).then(countAll).then(function (n) {
         if (n === 0 && !empty && window.FRIDGE_DEMO) return putAll(window.FRIDGE_DEMO.build());
       }).then(function () { lsSet(SEED_FLAG, empty ? 'empty' : '1'); });
     }).then(function () {

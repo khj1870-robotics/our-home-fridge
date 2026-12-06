@@ -14,7 +14,7 @@
 
 **게으르지만 집밥은 해먹고 싶은 2인 가구를 위한 냉장고 비서 (모바일 웹앱)**
 
-[▶ 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [▶ 개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) · [구현 현황](docs/current-status.md) · [AI 사용 범위](docs/ai.md) · [사용 방법](#-사용-방법)
+[▶ 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [▶ 개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) · [사용 방법](#-사용-방법) · [구현 현황](docs/current-status.md) · [AI 사용 범위](docs/ai.md)
 
 </div>
 
@@ -47,25 +47,26 @@
 
 | 기능 | 하는 일 |
 | --- | --- |
-| 🥬 [냉장고](#1-냉장고-보기) | 칸별 재고, 유통기한 표시, 먼저 먹을 재료, 냉동 표시 |
-| 📷 [영수증 자동 입력](#2-장-보고-영수증-찍기) | 찍으면 품목·가격 초안, 확정하면 재고·가계부에 반영 |
-| 🍽️ [식단표](#3-식단-짜기) | 재료·메뉴를 끌어다 끼니에 넣고, [먹음 체크](#4-먹고-체크하기)로 재고 차감·1인 단가 계산 |
-| 💸 [숨쉬기 비용·지난 식단](#5-기록-보기) | 식재료·생활용품·교통비, 하루 식비, 자주 먹은 메뉴 |
-| 📖 [요리·레시피북](#6-요리-만들기레시피북장바구니) | 재료를 솥에 담아 요리 만들기, 레시피 저장, 장바구니 |
+| 📷 [영수증 자동 입력](#-사용-방법) | 사진을 찍으면 품목·가격 초안, 확정하면 재고·가계부에 반영 |
+| 🥬 [냉장고](#-사용-방법) | 칸별 재고, 유통기한, 먼저 먹을 재료, 냉동 표시 |
+| 🍲 [요리 만들기](#-사용-방법) | 재료를 솥에 담아 요리로 만들고 여러 끼니에 나눠 먹기 |
+| 🍽️ [식단·먹음 체크](#-사용-방법) | 끌어다 놓아 식단을 짜고, 먹음 체크로 재고 차감·1인 단가 계산 |
+| 💸 [지난 식단·가계부](#-사용-방법) | 하루 식비, 외식 대비 아낀 돈, 식재료·생활용품·교통비 |
 
 ## 🚀 바로 써보기
 
-설치·로그인 없이 휴대폰 브라우저로 엽니다.
+설치·로그인 없이 휴대폰 브라우저로 엽니다. 데이터는 그 브라우저에만 저장되고 다른 사람과 공유되지 않습니다.
 
-- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 가상 재료 9개와 완성 요리 2개, 품목 9개가 담긴 영수증 1장, 최근 먹은 메뉴와 예정 끼니, 레시피 4개로 기능을 둘러볼 수 있습니다.
-- **[개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)** 은 빈 상태로 열리며, 데모와 저장소가 분리되어 있습니다.
-- 두 버전 모두 방문자끼리 데이터를 공유하지 않으며, 각 브라우저(IndexedDB)에만 저장됩니다. 기기 간 동기화·클라우드 백업은 없습니다.
-- 데모는 화면의 **데모 초기화** 버튼 또는 `?reset`으로 샘플을 복원할 수 있습니다. 데모 비우기는 `?empty`, 개인용 비우기는 `?mode=personal&reset`을 주소에 붙입니다.
-- 📷 현재 공개 설정은 영수증 사진을 Gemini Worker로 보내 분석합니다. 연결·서버 오류가 나면 기기 내 Tesseract.js OCR로 다시 분석하고 화면에 안내합니다. 사진 분석 결과는 사람이 확인·수정한 뒤에만 저장됩니다. ([AI 사용 범위](docs/ai.md))
+- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)**: 가상 재료·요리·영수증 2장(식재료·생활용품)이 들어 있어요. 바꾼 내용은 화면의 **데모 초기화**로 되돌려요.
+- **[개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)**: 빈 냉장고로 시작해요. 데모와 저장소가 따로예요.
 - 영수증이 없으면 [테스트용 영수증 사진](data/sample/README.md#테스트용-영수증-사진)으로 해 보세요.
 
 <details>
-<summary>내 컴퓨터에서 실행하기</summary>
+<summary>주소 옵션 · 내 컴퓨터에서 실행 · 버전 구분</summary>
+
+**주소 옵션**: 데모 되돌리기 `?reset`, 데모 비우기 `?empty`, 개인용 비우기 `?mode=personal&reset`
+
+**내 컴퓨터에서 실행** (최신 브라우저, Python 3)
 
 ```bash
 git clone https://github.com/khj1870-robotics/our-home-fridge.git
@@ -74,67 +75,79 @@ python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000/app/ 열기
 ```
 
-필요한 것: 최신 브라우저, Python 3 (로컬 서버용). 설치할 패키지는 없습니다.
-</details>
-
-<details>
-<summary>버전 구분</summary>
+**버전 구분**
 
 | 버전 | 용도 | 저장 | 영수증 인식 |
 | --- | --- | --- | --- |
-| [독립 실행 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) (`app/`) | 예시 데이터로 기능 시연 | 브라우저(IndexedDB) | Gemini Worker 또는 브라우저 안 OCR |
-| [개인용 독립 실행](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) (`app/?mode=personal`) | 직접 사용 | 데모와 분리된 브라우저(IndexedDB) | Gemini Worker 또는 브라우저 안 OCR |
+| [데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) (`app/`) | 시연 · 직접 사용 | 브라우저(IndexedDB) | Gemini Worker, 실패하면 기기 안 OCR |
 | [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 새 디자인 시안 | 기능 연결 전 | 없음 |
-| 본 앱 (Claude 아티팩트) | 실제 사용 | Claude 저장소 | Claude AI |
-
-현재 구현과 제한은 [구현 현황](docs/current-status.md)에 정리했습니다. 버전2는 기존 독립 실행 앱과 별개의 시안입니다.
+| 본 앱 (Claude 아티팩트) | 실제 사용 | Claude 저장소 | Claude |
 </details>
 
 ## 📱 사용 방법
 
-데모 화면은 현재 [`app/demo-data.js`](app/demo-data.js)의 가상 데이터로 새로 캡처했습니다. 날짜는 캡처 당시 예시이며, 앱 안의 데이터 날짜는 데모를 여는 날을 기준으로 바뀝니다. 처음부터 둘러보려면 [데모 열기](https://khj1870-robotics.github.io/our-home-fridge/app/)를 누르고, 저장된 변경은 화면의 **데모 초기화** 버튼으로 샘플 상태로 되돌릴 수 있습니다.
+장보기부터 기록까지 한 바퀴입니다. 장면은 모두 데모를 그대로 녹화했습니다. (영수증 장면은 기기 안 OCR로 읽은 결과)
 
-사용 흐름: 영수증 촬영 → 분석 결과 확인·저장 → 냉장고 재고 확인 → 식단 계획 → 먹음 처리 → 지난 식단·가계부 확인
+<table>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/receipt.gif" alt="영수증 사진을 골라 분석하고 고친 뒤 반영하는 장면" width="280"></td>
+<td valign="top">
+<h3>1. 영수증 찍기</h3>
+<p>📷 버튼으로 사진을 찍거나 고르고 <b>분석하기</b>를 누르면 가게·날짜·품목·가격·할인을 읽어 초안을 채워요.</p><p>잘못 읽은 칸을 고치고 <b>맞아요, 반영</b>을 누르면 가계부와 냉장고에 들어가요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/fridge.gif" alt="재료를 눌러 먼저 먹기로 표시하고 다른 칸으로 옮기는 장면" width="280"></td>
+<td valign="top">
+<h3>2. 냉장고 보기</h3>
+<p>재료를 누르면 <b>먼저 먹기 · 유통기한 · 다 씀 · 버리기</b>가 떠요.</p><p>꾹 눌러 끌면 다른 칸으로 옮길 수 있어요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/cook.gif" alt="재료를 솥에 담고 뚜껑을 닫아 새 요리를 저장하는 장면" width="280"></td>
+<td valign="top">
+<h3>3. 요리 만들기</h3>
+<p>🍲 버튼 → <b>새 요리 만들기</b>. 재료를 눌러 담거나 솥으로 끌어 넣고 <b>요리하기</b>를 누르면 뚜껑이 닫혀요.</p><p>이름과 인분을 정해 저장하면 요리 칸에 새 요리가 생겨요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/plan.gif" alt="요리 카드를 오늘 저녁 칸으로 끌어 넣는 장면" width="280"></td>
+<td valign="top">
+<h3>4. 식단 짜기</h3>
+<p>식단표 아래의 요리·재료 카드를 끼니 칸으로 끌어 넣어요.</p><p>넣기만 해서는 재고가 줄지 않고 <code>먹을 예정</code> 표시만 붙어요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/eat.gif" alt="끼니를 먹음 처리하고 냉장고에서 재료가 빠진 것을 보는 장면" width="280"></td>
+<td valign="top">
+<h3>5. 먹고 체크하기</h3>
+<p>먹은 끼니를 눌러 <b>먹음</b>. 이때 재고가 줄고 1인 단가가 계산돼요.</p><p>잘못 눌렀으면 <b>먹음 해제</b>로 되돌려요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/history.gif" alt="지난 식단 달력과 자주 먹은 메뉴를 보는 장면" width="280"></td>
+<td valign="top">
+<h3>6. 지난 식단</h3>
+<p>날마다 먹은 끼니와 식비, 외식 대비 아낀 돈을 보여 줘요.</p><p>자주 먹은 메뉴 · 쓴 재료 · 산 재료 순위도 볼 수 있어요.</p>
+</td>
+</tr>
+<tr>
+<td width="300" align="center"><img src="docs/images/gifs/ledger.gif" alt="가계부에서 식재료와 생활용품 지출을 나눠 보는 장면" width="280"></td>
+<td valign="top">
+<h3>7. 가계부</h3>
+<p>이번 달 숨쉬기 비용을 <b>식재료 · 생활용품 · 교통비</b>로 나눠 보여 줘요.</p><p>그래프를 눌러 분류별 금액을 확인해요.</p>
+</td>
+</tr>
+</table>
 
-### 1. 영수증 사진 찍기
-
-<p align="center"><img src="docs/images/demo/01-receipt-start.png" alt="데모의 영수증 사진 입력 메뉴" width="320"></p>
-
-냉장고 화면의 카메라 버튼을 누르고 **카메라로 찍기** 또는 **앨범에서 고르기**를 선택합니다. 한 번에 최대 4장까지 추가할 수 있어요. 사진 분석 시험에는 저장소의 [가상 영수증 예시 1](data/sample/receipt-photo-1.jpg)이나 [예시 2](data/sample/receipt-photo-2.jpg)를 사용할 수 있습니다. 이 사진들은 아래 데모 재고와 별도의 OCR 테스트용입니다.
-
-### 2. 분석 결과 확인하고 저장하기
-
-분석 결과는 저장 전 초안으로 표시됩니다. 날짜·가게·품목명·수량·가격·할인 등을 직접 확인하고 잘못 읽힌 값을 고친 뒤 **맞아요, 반영**을 누르세요. 확정한 구매 내역은 가계부에 기록되고, 식재료는 선택한 설정에 따라 냉장고 재고에 추가됩니다. 사진 전송과 기기 내 OCR 범위는 [AI 사용 범위](docs/ai.md)를 참고하세요.
-
-데모에는 기능 확인용 가상 영수증 1장과 품목 9개가 이미 등록되어 있습니다. 저장된 구매 내역은 가계부에서 확인할 수 있습니다.
-
-<p align="center"><img src="docs/images/demo/02-ledger.png" alt="데모 영수증의 구매 내역과 가계부" width="320"></p>
-
-### 3. 냉장고 재고 확인하기
-
-<p align="center"><img src="docs/images/demo/03-fridge.png" alt="현재 데모 재료와 완성 요리" width="320"></p>
-
-데모에는 두부·달걀·대파·양파·애호박·버섯·김치·닭가슴살·쌀과 완성 요리 2개가 들어 있습니다. 버섯두부찌개와 닭가슴살애호박볶음은 각각 2인분이며, 식단에 넣는 것만으로는 원재료가 줄지 않습니다. 재료를 눌러 양이나 보관 정보를 확인·수정할 수도 있어요.
-
-### 4. 식단 계획하기
-
-<p align="center"><img src="docs/images/demo/04-plan.png" alt="데모 재고와 내일 예정 메뉴가 보이는 식단표" width="320"></p>
-
-**식단표** 탭에서 끼니 칸을 눌러 메뉴를 추가하거나 냉장고 재료·완성 요리를 끌어다 놓으세요. 데모에는 내일 저녁 두부계란덮밥이 예정되어 있고, 완성 요리도 식단에 넣어 볼 수 있습니다. 계획을 수정해도 먹음 처리 전에는 재고가 차감되지 않습니다.
-
-### 5. 먹음 처리하기
-
-식사를 마친 뒤 해당 끼니를 열어 **먹음**을 누릅니다. 연결된 재료의 지정량과 요리 재료가 이때 반영되며, 잘못 체크했다면 **먹음 해제**로 취소할 수 있습니다. 취소하면 차감도 복구됩니다.
-
-### 6. 지난 식단과 지출 확인하기
-
-<p align="center"><img src="docs/images/demo/05-history.png" alt="최근 먹은 세 끼와 지난 식단 기록" width="320"></p>
-
-**지난 식단** 탭에서는 날짜별 메뉴와 자주 먹은 메뉴를 확인하고, **가계부** 탭에서는 영수증 지출과 분류별 합계를 볼 수 있습니다. 데모에는 3일 전부터 어제까지의 저녁 메뉴 3개가 가상 기록으로 저장되어 있습니다.
+<details>
+<summary>데모 냉장고 전체 화면 보기</summary>
+<p align="center"><img src="docs/images/demo/03-fridge.png" alt="데모 냉장고 전체 화면" width="320"></p>
+</details>
 
 ## 🛠 개발 과정
 
-아래 진행률은 [구글 시트](https://docs.google.com/spreadsheets/d/1r8RBJvEdbfDC4w6hNwSiXqFveHQJivf6P9-myf62BhA)의 일정·제출 작업 상태이며, 코드 기능의 구현률과는 다를 수 있습니다. 실제로 실행되는 기능은 [구현 현황](docs/current-status.md)을 확인하세요. GitHub Actions가 매일 차트를 갱신하고, 날짜별 결정은 [`docs/devlog/`](docs/devlog/)에 기록합니다.
+일정은 [구글 시트](https://docs.google.com/spreadsheets/d/1r8RBJvEdbfDC4w6hNwSiXqFveHQJivf6P9-myf62BhA)에서 관리하고, GitHub Actions가 매일 아래 차트를 갱신합니다. 차트는 일정 진행률이라 기능 구현률과 다를 수 있어요. 실제로 되는 기능은 [구현 현황](docs/current-status.md), 날짜별 결정은 [`docs/devlog/`](docs/devlog/)에 있습니다.
 
 <details>
 <summary>개발 일정 차트 보기</summary>
@@ -201,21 +214,21 @@ gantt
 <summary>폴더 구조</summary>
 
 ```
-app/              앱 코드 (독립 실행 버전, v2/ 디자인 시안)
-data/sample/      예시 데이터 (실제 생활 데이터는 올리지 않음)
-docs/             역할·예시 데이터 설명, 계산 규칙, AI 사용 범위, 개발 기록, 화면 캡처
+app/              앱 코드 (데모·개인용, v2/ 디자인 시안)
+data/sample/      예시 데이터와 테스트용 영수증 사진 (실제 생활 데이터는 올리지 않음)
+docs/             구현 현황, 계산 규칙, AI 사용 범위, 개발 기록, README 이미지
 scripts/          일정 동기화 스크립트 (Python)
 .github/          GitHub Actions 설정
 ```
-</details>
 
-> 저장소는 2026-11-23에 만들었습니다. 그 전 작업은 개발 기록을 바탕으로 해당 날짜에 복원한 커밋이며, 메시지 앞에 `[기록 복원]`이 붙어 있습니다.
+저장소는 2026-11-23에 만들었습니다. 그 전 작업은 개발 기록을 바탕으로 복원한 커밋이며, 메시지 앞에 `[기록 복원]`이 붙어 있습니다.
+</details>
 
 ## 🤖 AI 사용
 
 | 어디에 | 무엇을 |
 | --- | --- |
-| 앱 안 | 영수증·주유 사진 읽기: 공개 버전은 Gemini Worker(주소를 비우거나 연결·서버 오류가 나면 기기 내 OCR로 재시도), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
+| 앱 안 | 영수증·주유 사진 읽기만. 공개 버전은 Gemini Worker(안 되면 기기 안 OCR), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 해요 |
 | 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: PR 리뷰(예정) |
 
 자세한 내용은 [AI 사용 범위](docs/ai.md)에 있습니다.
