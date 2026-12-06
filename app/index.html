@@ -3,6 +3,7 @@
 <title>우리집 냉장고</title>
 <script src="demo-data.js"></script>
 <script src="receipt-ocr.js"></script>
+<script src="config.js"></script>
 <script src="standalone.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -1916,6 +1917,7 @@ body.dialing #b-cook,body.dialing #b-shop{z-index:46}
       <button type="button" class="btn fl" id="as-cam">＋ 찍기</button>
       <button type="button" class="btn fl" id="as-pick">＋ 고르기</button>
     </div>
+    <p class="fn" id="as-privacy"></p>
     <input type="file" id="in-cam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
     <input type="file" id="in-pick" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
     <div class="tray" id="tray"></div>
@@ -2552,7 +2554,7 @@ function normPurchase(id,d){
 function itemsOf(sec){
   return items.filter(function(i){return i.section===sec;}).sort(function(a,b){return (a.order-b.order)||a.name.localeCompare(b.name,'ko');});
 }
-/* what the lists show: items marked "!" (eat first) come on top, then items stamped with a planned use (soonest meal first), the rest keep their own order */
+/* what the lists show: items marked "!" come first, planned items follow in meal order, and the rest keep their draggable order */
 function stampKey(it){var u=usageOf(it.id);return u?u.first.date+'_'+slotIdx(u.first.slot):null;}
 function pinnedItem(it){return !!(it.first||stampKey(it));}
 /* ===== 재고 묶음 (같은 재료를 산 날별로) =====
@@ -2577,10 +2579,9 @@ function lotTotal(lots){
 }
 var lotOpen={}, lotInfo={};
 function itemsShown(sec,expand){
-  /* 먼저 먹기 first, then planned ones; inside each, anything with an expiry date comes first, soonest first */
-  var sorted=itemsOf(sec).map(function(it,i){var x=/^\d{4}-\d{2}-\d{2}$/.test(it.expiry||'')?it.expiry:'';return {it:it,i:i,k:stampKey(it),r:it.first?0:(stampKey(it)?1:2),x:x};}).sort(function(a,b){
+  /* Explicit order controls ordinary items; eat-first and planned-use priorities stay pinned above them. */
+  var sorted=itemsOf(sec).map(function(it,i){return {it:it,i:i,k:stampKey(it),r:it.first?0:(stampKey(it)?1:2)};}).sort(function(a,b){
     if(a.r!==b.r)return a.r-b.r;
-    if(a.x||b.x){if(!a.x)return 1;if(!b.x)return -1;if(a.x!==b.x)return a.x<b.x?-1:1;}
     if(a.k&&b.k)return a.k<b.k?-1:(a.k>b.k?1:a.i-b.i);
     return a.i-b.i;
   }).map(function(x){return x.it;});
@@ -3555,6 +3556,19 @@ function mealCost(m){
   if(!m.costs.length&&m.cost==null&&!(sp.me+sp.gf))return null;
   return Math.round((sp.me+sp.gf)/sp.n);
 }
+function savingsForMeals(list){
+  var people=0,cost=0;
+  list.forEach(function(m){
+    if(!homeMeal(m)||anyOut(m))return;
+    var sp=mealSplit(m), c=mealCost(m);
+    if(!sp||c==null||c<=0)return;
+    people+=sp.n;cost+=sp.me+sp.gf;
+  });
+  return {people:people,cost:cost,amount:MoneyEngine.savedVsOuting(people,cost)};
+}
+function savingsLabel(amount){
+  return amount>0?num(amount)+'원 아꼈어요':(amount<0?num(-amount)+'원 더 썼어요':'차이 0원');
+}
 /* one price per meal (not per dish); planned meals are estimates */
 function mealPriceHTML(m){
   var c=mealCost(m);if(!(c>0))return '';
@@ -3924,6 +3938,12 @@ function bubbleHTML(){
   if(crm&&crm.t>0){var cn=menuList(mealLabel(m)).length?mealSplit(m).n:2;h+='<div class="bcrm" title="언제 먹었는지 모르는 재료 값을 그 기간 집밥 끼니에 똑같이 나눈 몫"><span>자잘한 재료</span><small>'+crm.parts.map(function(x){return esc(x.name);}).join('·')+'</small><b>1인 '+won(Math.round(crm.t/Math.max(1,cn)))+'원</b></div>';}
   var spl=mealSplit(m);
   if(spl&&spl.n===2&&Math.abs(spl.me-spl.gf)>=10)h+='<div class="bsplit">1인 평균 <b>'+won(Math.round((spl.me+spl.gf)/2))+'원</b><span><i class="wd me"></i>나 '+won(Math.round(spl.me))+'원</span><span><i class="wd gf"></i>룸메 '+won(Math.round(spl.gf))+'원</span></div>';
+  if(isAte){
+    var saving=savingsForMeals([m]);
+    if(saving.people){
+      h+='<div class="bsplit">외식 대비 <b>1인 '+savingsLabel(Math.round(saving.amount/saving.people))+'</b><span>함께 '+savingsLabel(saving.amount)+'</span><span>기준 1인 '+num(MoneyEngine.OUTING_BASE)+'원</span></div>';
+    }
+  }
   /* the ingredients stay folded until asked for */
   if(m.ings.length||m.extras.length){
     h+='<button type="button" class="bing" data-ing aria-expanded="'+bubIngOpen+'">재료 '+(bubIngOpen?'접기 ▴':'보기 ▾')+'</button>';
@@ -4417,7 +4437,13 @@ function histHTML(){
   /* summary */
   var nm=eatenMeals.filter(function(m){return m.nutr;});
   var sumK=0,sumP=0;nm.forEach(function(m){sumK+=m.nutr.kcal;sumP+=m.nutr.protein;});
-  var h=calHTML()+'<div class="sumln"><b>'+eatenMeals.length+'</b>끼<i>·</i>식료품 <b>'+(sp.total?num(sp.total):'-')+'</b>원<i>·</i><b>'+(nm.length?num(sumK/nm.length):'-')+'</b>kcal<i>·</i>단백질 <b>'+(nm.length?num(sumP/nm.length):'-')+'</b>g</div>';
+  var h=calHTML()+'<div class="sumln"><b>'+eatenMeals.length+'</b>끼<i>·</i>식료품 <b>'+(sp.total?num(sp.total):'-')+'</b>원';
+  if(nm.length)h+='<i>·</i><b>'+num(sumK/nm.length)+'</b>kcal<i>·</i>단백질 <b>'+num(sumP/nm.length)+'</b>g';
+  h+='</div>';
+  var saving=savingsForMeals(eatenMeals);
+  if(saving.people){
+    h+='<div class="sumln">외식 대비 <b>'+savingsLabel(saving.amount)+'</b><i>·</i>1인 평균 '+num(Math.round(saving.amount/saving.people))+'원<i>·</i>기준 1인 '+num(MoneyEngine.OUTING_BASE)+'원</div>';
+  }
 
   /* menus: the top three side by side, the rest folded away */
   var menu={};
@@ -4968,6 +4994,9 @@ function photoWhy(){
 }
 function paintPhotoBtns(){
   var ok=photoOK();
+  $('#as-privacy').textContent=window.RECEIPT_AI_URL
+    ?'분석을 누르면 사진이 Gemini AI로 전송됩니다. 결과는 저장 전 직접 확인할 수 있어요.'
+    :'AI 연결 전이라 사진은 휴대폰 안에서만 OCR 처리돼요.';
   ['#as-cam','#as-pick'].forEach(function(q){$(q).classList.toggle('dis',!ok);$(q).setAttribute('aria-disabled',String(!ok));});
   if(!ok)setMsg(photoWhy()+' (직접 추가는 그대로 쓸 수 있어요)',true);
   else if($('#as-msg').classList.contains('bad')&&!photos.length)setMsg('');
@@ -5025,14 +5054,14 @@ function buildPrompt(){
   var today=ymd(new Date());
   return '너는 2인 가족 가계부 도우미야. 첨부한 사진(영수증, 쇼핑몰 주문내역 캡처, 택배·물건 사진 등 한 장 또는 여러 장)에서 구매 내역을 읽어서 JSON으로만 답해.\n'+
   '오늘 날짜: '+today+'\n\n'+
-  '형식: {"fuel":[{"date":"YYYY-MM-DD 또는 null","station":"주유소 이름","kind":"유종","liters":주유량 숫자 또는 null,"unit":리터당 단가 숫자 또는 null,"amount":결제 금액 숫자 또는 null,"odometer":계기판 누적 주행거리 km 숫자 또는 null,"full":"Y|N|?"}],"receipts":[{"date":"YYYY-MM-DD 또는 null","discount":영수증 전체 할인 합계 숫자 또는 0,"store":"가게나 쇼핑몰 이름 또는 빈 문자열","shipping":배송비 숫자(없으면 0),"total":영수증에 적힌 총 결제액 숫자 또는 null,"items":[{"name":"품목명","qty":"수량·용량(예: 2개, 500g) 또는 빈 문자열","price":그 품목의 최종 금액 숫자(수량 합계, 할인 반영) 또는 null,"type":"food 또는 living","cat":"분류","emoji":"이모지 1개","section":"veg|meat|dairy|cooked|sauce|snack|pantry","frozen":true 또는 false}]}],"notes":"읽기 어려웠던 점 등 한 문장 또는 빈 문자열"}\n\n'+
+  '형식: {"fuel":[{"date":"YYYY-MM-DD 또는 빈 문자열","station":"주유소 이름","kind":"유종","liters":주유량 숫자 또는 -1,"unit":리터당 단가 숫자 또는 -1,"amount":결제 금액 숫자 또는 -1,"odometer":계기판 누적 주행거리 km 숫자 또는 -1,"full":"Y|N|?"}],"receipts":[{"date":"YYYY-MM-DD 또는 빈 문자열","discount":영수증 전체 할인 합계 숫자 또는 0,"store":"가게나 쇼핑몰 이름 또는 빈 문자열","shipping":배송비 숫자(없으면 0),"total":영수증 총 결제액 숫자 또는 -1,"items":[{"name":"품목명","qty":"수량·용량(예: 2개, 500g) 또는 빈 문자열","price":품목의 최종 금액 숫자(수량 합계, 할인 반영) 또는 -1,"type":"food 또는 living","cat":"분류","emoji":"이모지 1개","section":"veg|meat|dairy|cooked|sauce|snack|pantry","frozen":true 또는 false}]}],"notes":"읽기 어려웠던 점 등 한 문장 또는 빈 문자열"}\n\n'+
   '규칙:\n'+
   '- 주유소 영수증이나 오토바이·자동차 계기판 사진은 receipts가 아니라 fuel에 담아. 같은 주유의 영수증과 계기판은 한 항목으로 합치고, 계기판은 누적 주행거리(odometer, 트립미터 아님)만 읽어. 만땅 여부를 알 수 없으면 full은 "?". 주유 사진이 없으면 fuel은 빈 배열.\n'+
   '- 서로 다른 영수증이나 주문이면 receipts에 따로 담고, 같은 영수증을 여러 장에 나눠 찍었으면 하나로 합쳐 품목이 겹치지 않게 해.\n'+
   '- type은 먹거나 마시는 것(식재료, 반찬, 간식, 음료)이면 food, 세제·휴지·주방용품·욕실용품·소모품 같은 생활용품이면 living.\n'+
   '- food의 cat은 '+CATS.join(' / ')+' 중 하나. living의 cat은 '+LCATS.join(' / ')+' 중 하나.\n'+
   '- section은 food에만 넣어: 채소·과일·버섯·나물·김치는 veg, 고기·해산물은 meat, 이미 조리돼 바로 먹는 요리·반찬은 cooked, 두부·계란·우유·요거트는 dairy, 소스·양념·가루(육수, 후리가케 포함)는 sauce, 과자·빵·에너지바 같은 간식거리는 snack, 그 외(통조림, 건어물, 곡류, 음료)는 pantry. 냉동식품은 종류에 맞는 section에 넣고 frozen을 true로, 냉동이 아니면 false로.\n'+
-  '- 보이지 않는 가격이나 날짜는 추측하지 말고 null. 특정 품목에 붙은 할인·쿠폰은 그 품목 금액에 반영하고, 영수증 전체에 붙은 행사 할인·쿠폰 합계는 receipts의 discount 숫자에 넣어. 카드 할인·적립금·포인트 사용은 넣지 마. 할인 줄을 따로 품목으로 만들지 마.\n'+
+  '- 보이지 않는 가격이나 날짜는 추측하지 마. 날짜는 빈 문자열, 숫자는 -1로 표시해. 특정 품목에 붙은 할인·쿠폰은 그 품목 금액에 반영하고, 영수증 전체에 붙은 행사 할인·쿠폰 합계는 receipts의 discount 숫자에 넣어. 카드 할인·적립금·포인트 사용은 넣지 마. 할인 줄을 따로 품목으로 만들지 마.\n'+
   '- 배송비·택배비는 shipping에만 넣고 품목으로 만들지 마.\n'+
   '- 품목명은 읽히는 대로 짧게 써. 사진에서 품목을 하나도 못 찾으면 receipts를 빈 배열로 해.';
 }

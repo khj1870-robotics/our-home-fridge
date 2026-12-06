@@ -1,0 +1,12 @@
+name = "our-home-fridge-receipt-ai"
+main = "receipt-ai.js"
+compatibility_date = "2026-12-06"
+
+[vars]
+APP_ORIGIN = "https://khj1870-robotics.github.io"
+GEMINI_MODEL = "gemini-3.8-flash"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "2026120601"
+simple = { limit = 6, period = 60 }

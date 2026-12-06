@@ -7,7 +7,7 @@
  * 로그인 없이 GitHub Pages나 로컬 파일로도 앱이 돌아가게 합니다.
  *
  *  - db     : 브라우저 IndexedDB에 저장 (기기·브라우저마다 따로 저장됨)
- *  - sample : 영수증 사진을 receipt-ocr.js(브라우저 안 OCR)로 읽어 돌려줌
+ *  - sample : 설정된 Gemini 프록시 또는 receipt-ocr.js(기기 내 OCR)로 영수증 읽기
  */
 (function () {
   'use strict';
@@ -159,12 +159,84 @@
 
   var db = { collection: collection };
 
-  /* 영수증 사진 읽기: receipt-ocr.js(브라우저 안 OCR + 규칙 기반 추출)를 씀 */
+  function readAsDataURL(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result)); };
+      r.onerror = function () { reject(new Error('사진을 읽지 못했어요.')); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function toAIImage(file) {
+    var bitmap = window.createImageBitmap
+      ? createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); })
+      : Promise.reject(new Error('이 브라우저에서 사진을 변환할 수 없어요.'));
+    return bitmap.then(function (img) {
+      var scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      var ctx = canvas.getContext('2d');
+      if (!ctx) {
+        if (img.close) img.close();
+        throw new Error('사진을 변환할 수 없어요.');
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (img.close) img.close();
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error('사진을 변환할 수 없어요.')); return; }
+          resolve(blob);
+        }, 'image/jpeg', 0.86);
+      });
+    }).then(function (blob) {
+      return readAsDataURL(blob).then(function (dataUrl) {
+        return { mimeType: 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1) };
+      });
+    }).catch(function (e) {
+      if (!e.code) e.code = 'image_rejected';
+      throw e;
+    });
+  }
+  function readWithAI(files, prompt, signal) {
+    var endpoint = String(window.RECEIPT_AI_URL || '').trim();
+    var url;
+    try { url = new URL(endpoint); } catch (e) {
+      var configError = new Error('AI 주소 설정을 확인해 주세요.'); configError.code = 'upstream_error'; return Promise.reject(configError);
+    }
+    if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
+      var protocolError = new Error('AI 주소는 HTTPS여야 해요.'); protocolError.code = 'upstream_error'; return Promise.reject(protocolError);
+    }
+    return Promise.all(files.map(toAIImage)).then(function (images) {
+      return fetch(url.href, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: String(prompt || '').slice(0, 12000), images: images }),
+        signal: signal
+      });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        if (!response.ok) {
+          var err = new Error('AI 영수증 분석 요청에 실패했어요.');
+          err.code = body && body.error && body.error.code || (response.status === 429 ? 'rate_limited' : 'upstream_error');
+          throw err;
+        }
+        return body;
+      });
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') throw e;
+      if (!e.code) e.code = 'upstream_error';
+      throw e;
+    });
+  }
+
+  /* 영수증 사진 읽기: 설정된 Gemini 프록시를 쓰고, 미설정 시 기기 내 OCR 사용 */
   var sample = {
     limits: function () { return Promise.resolve({ images: { maxCount: 4 } }); },
-    json: function (_prompt, opts) {
+    json: function (prompt, opts) {
       if (window.__SAMPLE_OVERRIDE) return Promise.resolve(window.__SAMPLE_OVERRIDE); /* 예시 데이터 만들 때만 씀 */
       var files = (opts && opts.images) || [];
+      if (window.RECEIPT_AI_URL) return readWithAI(files, prompt, opts && opts.signal);
       if (!window.ReceiptOCR) { var e0 = new Error('OCR 없음'); e0.code = 'upstream_error'; return Promise.reject(e0); }
       return window.ReceiptOCR.read(files, { signal: opts && opts.signal }).catch(function (e) {
         if (e && e.code === 'aborted') throw e;
