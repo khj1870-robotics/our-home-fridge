@@ -14,7 +14,7 @@
 
 **게으르지만 집밥은 해먹고 싶은 2인 가구를 위한 냉장고 비서 (모바일 웹앱)**
 
-[▶ 바로 써보기](https://khj1870-robotics.github.io/our-home-fridge/) · [사용 방법](#-사용-방법) · [계산 규칙](docs/calculation.md) · [개발 기록](docs/devlog/)
+[▶ 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [▶ 개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) · [구현 현황](docs/current-status.md) · [AI 사용 범위](docs/ai.md) · [사용 방법](#-사용-방법)
 
 </div>
 
@@ -55,12 +55,13 @@
 
 ## 🚀 바로 써보기
 
-**https://khj1870-robotics.github.io/our-home-fridge/** — 설치·로그인 없이 휴대폰 브라우저로 엽니다.
+설치·로그인 없이 휴대폰 브라우저로 엽니다.
 
-- 처음 열면 예시 데이터(재료 23개, 끼니 10개, 영수증 5장)가 들어 있습니다. 모두 가상 데이터입니다. ([자세히](docs/usage.md#예시테스트-데이터))
-- 데이터는 그 기기의 브라우저(IndexedDB)에만 저장됩니다.
-- 주소 끝에 `?reset`을 붙이면 처음 상태로, `?empty`를 붙이면 빈 냉장고로 시작합니다.
-- 📷 영수증 사진은 서버로 보내지 않고 **휴대폰 브라우저 안에서 글자 인식(OCR)** 으로 읽습니다. 처음 한 번은 인식 엔진(약 5MB)을 내려받느라 30초쯤 걸립니다.
+- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 간단한 가상 데이터로 시작합니다. 냉장고 재료 4개, 영수증 1장, 예정 끼니 1개가 들어 있습니다.
+- **[개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)** 은 빈 상태로 열리며, 데모와 저장소가 분리되어 있습니다.
+- 두 버전 모두 해당 브라우저(IndexedDB)에만 저장됩니다. 기기 간 동기화·클라우드 백업은 없습니다.
+- 데모 초기화는 `?reset`, 데모 비우기는 `?empty`, 개인용 비우기는 `?mode=personal&reset`을 주소에 붙입니다.
+- 📷 현재 공개 설정은 영수증 사진을 Gemini Worker로 보내 분석합니다. Worker 주소를 설정하지 않으면 기기 내 Tesseract.js OCR과 규칙 기반 분석을 사용합니다. 사진 분석 결과는 사람이 확인·수정한 뒤에만 저장됩니다. ([AI 사용 범위](docs/ai.md))
 - 영수증이 없으면 [테스트용 영수증 사진](data/sample/README.md#테스트용-영수증-사진)으로 해 보세요.
 
 <details>
@@ -81,11 +82,12 @@ python3 -m http.server 8000
 
 | 버전 | 용도 | 저장 | 영수증 인식 |
 | --- | --- | --- | --- |
-| [독립 실행 버전](https://khj1870-robotics.github.io/our-home-fridge/app/) (`app/`) | 기능 시연 | 브라우저(IndexedDB) | 브라우저 안 OCR + 규칙 |
-| [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 새 디자인 시안 | 글씨 크기만 | 없음 |
+| [독립 실행 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) (`app/`) | 예시 데이터로 기능 시연 | 브라우저(IndexedDB) | Gemini Worker 또는 브라우저 안 OCR |
+| [개인용 독립 실행](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) (`app/?mode=personal`) | 직접 사용 | 데모와 분리된 브라우저(IndexedDB) | Gemini Worker 또는 브라우저 안 OCR |
+| [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 새 디자인 시안 | 기능 연결 전 | 없음 |
 | 본 앱 (Claude 아티팩트) | 실제 사용 | Claude 저장소 | Claude AI |
 
-독립 실행 버전은 본 앱 코드에 [`app/standalone.js`](app/standalone.js) 어댑터만 더한 것입니다. 디자인 버전2에 기능을 옮기는 것이 다음 작업입니다.
+현재 구현과 제한은 [구현 현황](docs/current-status.md)에 정리했습니다. 버전2는 기존 독립 실행 앱과 별개의 시안입니다.
 </details>
 
 ## 📱 사용 방법
@@ -136,7 +138,7 @@ python3 -m http.server 8000
 <td valign="top">
 <p><b>사진 분석 창</b></p>
 <ol><li>넣은 사진. ×로 뺄 수 있어요. 한 번에 4장까지.</li><li><b>분석하기</b>를 누르면 사진의 글자를 읽어 가게·날짜·품목·가격·할인·배송비를 뽑아요.</li></ol>
-<blockquote>사진은 서버로 보내지 않고 브라우저 안에서 읽어요(Tesseract.js). 처음 한 번은 엔진을 내려받느라 30초쯤 걸려요. 영수증을 평평하게 펴고, 글자가 화면을 가득 채우게 찍으면 잘 읽혀요.</blockquote>
+<blockquote>현재 공개 설정에서는 사진을 Gemini Worker로 보내 분석해요. Worker 주소를 비워 두면 브라우저 안에서 Tesseract.js로 읽어요. 어느 방식이든 결과는 초안이며, 사람이 고친 뒤 반영해요. 사진 처리에 관한 자세한 내용은 <a href="docs/ai.md">AI 사용 범위</a>를 확인하세요.</blockquote>
 </td>
 </tr></table>
 
@@ -282,7 +284,7 @@ python3 -m http.server 8000
 
 ## 🛠 개발 과정
 
-일정은 [구글 시트](https://docs.google.com/spreadsheets/d/1r8RBJvEdbfDC4w6hNwSiXqFveHQJivf6P9-myf62BhA)에서 관리하고, GitHub Actions가 매일 아래 진행률과 차트를 갱신합니다. 날짜별로 한 일과 결정은 [`docs/devlog/`](docs/devlog/)에 있습니다.
+아래 진행률은 [구글 시트](https://docs.google.com/spreadsheets/d/1r8RBJvEdbfDC4w6hNwSiXqFveHQJivf6P9-myf62BhA)의 일정·제출 작업 상태이며, 코드 기능의 구현률과는 다를 수 있습니다. 실제로 실행되는 기능은 [구현 현황](docs/current-status.md)을 확인하세요. GitHub Actions가 매일 차트를 갱신하고, 날짜별 결정은 [`docs/devlog/`](docs/devlog/)에 기록합니다.
 
 <details>
 <summary>개발 일정 차트 보기</summary>
@@ -363,7 +365,7 @@ scripts/          일정 동기화 스크립트 (Python)
 
 | 어디에 | 무엇을 |
 | --- | --- |
-| 앱 안 | 영수증 사진 읽기: 공개 버전은 브라우저 안 OCR([Tesseract.js](https://github.com/naptha/tesseract.js)) + 규칙, 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
+| 앱 안 | 영수증·주유 사진 읽기: 공개 버전은 Gemini Worker(주소를 비우면 기기 내 OCR), 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
 | 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: PR 리뷰(예정) |
 
 자세한 내용은 [AI 사용 범위](docs/ai.md)에 있습니다.

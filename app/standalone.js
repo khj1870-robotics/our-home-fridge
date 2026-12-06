@@ -13,7 +13,8 @@
   'use strict';
   if (window.claude && window.claude.use) return; // Claude 아티팩트 안에서는 원래 것을 씀
 
-  var DB_NAME = 'our-home-fridge';
+  var PERSONAL_MODE = new URLSearchParams(location.search).get('mode') === 'personal';
+  var DB_NAME = 'our-home-fridge' + (PERSONAL_MODE ? '-personal' : '');
   var STORE = 'docs';
   var dbp = null;
 
@@ -246,8 +247,8 @@
     }
   };
 
-  /* 예시 데이터: 처음 열 때 한 번 넣음. ?reset 이면 지우고 다시 넣고, ?empty 면 비운 채로 시작 */
-  var SEED_FLAG = 'our-home-fridge-seeded';
+  /* 데모는 처음 한 번 채우고, 개인용은 빈 채로 시작합니다. 초기화 플래그는 저장소별로 분리합니다. */
+  var SEED_FLAG = 'our-home-fridge-seeded' + (PERSONAL_MODE ? '-personal' : '');
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function clearAll() { return tx('readwrite', function (s) { return reqP(s.clear()); }); }
@@ -268,17 +269,22 @@
   var seeded = null;
   function seed() {
     if (seeded) return seeded;
-    var q = location.search;
-    var reset = /[?&]reset\b/.test(q), empty = /[?&]empty\b/.test(q);
+    var params = new URLSearchParams(location.search);
+    var reset = params.has('reset'), empty = params.has('empty') || PERSONAL_MODE;
     seeded = Promise.resolve().then(function () {
-      if (reset || empty) return clearAll().then(function () { lsSet(SEED_FLAG, empty ? 'empty' : ''); });
+      if (reset || (empty && params.has('empty'))) return clearAll().then(function () { lsSet(SEED_FLAG, empty ? 'empty' : ''); });
     }).then(function () {
       if (lsGet(SEED_FLAG)) return;
       return countAll().then(function (n) {
-        if (n === 0 && window.FRIDGE_DEMO) return putAll(window.FRIDGE_DEMO.build());
-      }).then(function () { lsSet(SEED_FLAG, '1'); });
+        if (n === 0 && !empty && window.FRIDGE_DEMO) return putAll(window.FRIDGE_DEMO.build());
+      }).then(function () { lsSet(SEED_FLAG, empty ? 'empty' : '1'); });
     }).then(function () {
-      if (reset || empty) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+      if (reset || params.has('empty')) {
+        params.delete('reset');
+        params.delete('empty');
+        var search = params.toString();
+        try { history.replaceState(null, '', location.pathname + (search ? '?' + search : '') + location.hash); } catch (e) {}
+      }
     }).catch(function (e) { console.error('예시 데이터를 넣지 못했어요', e); });
     return seeded;
   }

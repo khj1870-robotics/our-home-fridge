@@ -3024,7 +3024,7 @@ function addToMeal(date,slot,add,quiet){
   return true;
 }
 /* a shared line for an item: the item is marked as shared out, with a money value for splitting the price */
-/* a dish made in the pot takes its ingredients out of the fridge the first time it goes into the plan */
+/* a cooked dish keeps ingredient usage pending until the dish is marked eaten */
 /* 식단표에 넣는 것만으로는 재고가 줄지 않음: 솥 요리의 재료는 그 요리를 '먹음' 처리할 때 냉장고에서 빠짐 */
 function applyPend(it){return 0;}
 function applyPendEat(it){
@@ -7416,8 +7416,7 @@ function ckSave(){
     saveRecipe(rid,data);
     writePics(rid,ckSt.pics);
   }
-  /* nothing leaves the fridge yet: the dish keeps the list of what it used, and takes it out the first time it is put in
-     the plan. Its value is what those ingredients were worth (a rough guess where no price is known) */
+  /* Keep the used ingredients with the cooked dish; subtract them only when the dish is marked eaten. */
   var total=0, pend=[];
   its.forEach(function(it){
     var q=String(ckSt.q[it.id]||'').trim(), f=q?qtyShare(it,q):.5;
@@ -7435,7 +7434,7 @@ function ckSave(){
     var sn=SLOTS.filter(function(s){return s.id===ckSt.slot;})[0];
     when=' · '+relDay(ckSt.date)+' '+(sn?sn.name:'')+' 식단에도 넣었어요';
   }
-  if(pend.length)when=' · 식단표에 넣으면 재료 '+pend.length+'개가 냉장고에서 빠져요'+when;
+  if(pend.length)when=' · 먹음 처리하면 재료 '+pend.length+'개가 냉장고에서 빠져요'+when;
   ckClear();
   $('#ckcard').classList.remove('show');
   $('#cklid').classList.add('pop');
