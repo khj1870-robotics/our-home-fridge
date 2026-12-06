@@ -195,10 +195,47 @@
     }
   };
 
+  /* 예시 데이터: 처음 열 때 한 번 넣음. ?reset 이면 지우고 다시 넣고, ?empty 면 비운 채로 시작 */
+  var SEED_FLAG = 'our-home-fridge-seeded';
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function clearAll() { return tx('readwrite', function (s) { return reqP(s.clear()); }); }
+  function countAll() { return tx('readonly', function (s) { return reqP(s.count()); }); }
+  function putAll(data) {
+    return tx('readwrite', function (s) {
+      Object.keys(data).forEach(function (col) {
+        var v = data[col];
+        var rows = Array.isArray(v) ? v.map(function (d) { return [d.id, d]; }) : Object.keys(v).map(function (k) { return [k, v[k]]; });
+        rows.forEach(function (r) {
+          var id = String(r[0]), d = Object.assign({}, r[1]);
+          delete d.id;
+          s.put({ key: keyOf(col, id), col: col, id: id, data: d });
+        });
+      });
+    });
+  }
+  var seeded = null;
+  function seed() {
+    if (seeded) return seeded;
+    var q = location.search;
+    var reset = /[?&]reset\b/.test(q), empty = /[?&]empty\b/.test(q);
+    seeded = Promise.resolve().then(function () {
+      if (reset || empty) return clearAll().then(function () { lsSet(SEED_FLAG, empty ? 'empty' : ''); });
+    }).then(function () {
+      if (lsGet(SEED_FLAG)) return;
+      return countAll().then(function (n) {
+        if (n === 0 && window.FRIDGE_DEMO) return putAll(window.FRIDGE_DEMO.build());
+      }).then(function () { lsSet(SEED_FLAG, '1'); });
+    }).then(function () {
+      if (reset || empty) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+    }).catch(function (e) { console.error('예시 데이터를 넣지 못했어요', e); });
+    return seeded;
+  }
+
   window.claude = {
     standalone: true,
     use: function (name) {
-      if (name === 'db') return openDB().then(function () { return db; });
+      if (name === 'db') return openDB().then(seed).then(function () { return db; });
       if (name === 'sample') return Promise.resolve(sample);
       return Promise.reject(new Error('지원하지 않는 기능: ' + name));
     }
