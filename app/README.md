@@ -6,7 +6,8 @@
 - `v2/` : 디자인 버전2 시안 (저장·계산 연결 전)
 - `standalone.js` : Claude 밖에서 돌리기 위한 어댑터
   - `window.claude.use('db')` → 브라우저 IndexedDB 저장 (collection/doc/set/update/delete/get/onSnapshot)
-  - `window.claude.use('sample')` → 실제 AI 대신 `data/sample` 예시 영수증 결과 반환
+  - `window.claude.use('sample')` → `receipt-ocr.js`로 영수증 사진을 읽어 결과 반환
+- `receipt-ocr.js` : 브라우저 안 영수증 글자 인식(Tesseract.js) + 규칙 기반 품목 추출
   - Claude 아티팩트 안에서는 아무것도 바꾸지 않음 (원래 기능을 그대로 씀)
 
 ## 시연 순서

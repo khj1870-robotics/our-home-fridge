@@ -7,7 +7,7 @@
  * 로그인 없이 GitHub Pages나 로컬 파일로도 앱이 돌아가게 합니다.
  *
  *  - db     : 브라우저 IndexedDB에 저장 (기기·브라우저마다 따로 저장됨)
- *  - sample : 실제 AI 대신 data/sample 의 '예시 영수증' 결과를 돌려줌
+ *  - sample : 영수증 사진을 receipt-ocr.js(브라우저 안 OCR)로 읽어 돌려줌
  */
 (function () {
   'use strict';
@@ -159,39 +159,17 @@
 
   var db = { collection: collection };
 
-  /* 영수증 인식 대신: 어떤 사진을 넣어도 data/sample 의 예시 영수증 결과를 돌려줍니다. */
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  /* 영수증 사진 읽기: receipt-ocr.js(브라우저 안 OCR + 규칙 기반 추출)를 씀 */
   var sample = {
-    limits: function () { return Promise.resolve({ images: true }); },
+    limits: function () { return Promise.resolve({ images: { maxCount: 4 } }); },
     json: function (_prompt, opts) {
-      return new Promise(function (resolve, reject) {
-        var timer = setTimeout(function () {
-          if (window.__SAMPLE_OVERRIDE) { resolve(window.__SAMPLE_OVERRIDE); return; }
-          resolve({
-            notes: '독립 실행 버전이라 실제 AI 대신 예시 영수증 결과를 보여 줘요. 틀린 칸은 고쳐서 확정하세요.',
-            receipts: [{
-              date: today(),
-              store: '예시 마트',
-              shipping: 0,
-              total: 9000,
-              items: [
-                { name: '두부', qty: '1모', price: 4000, type: 'food', cat: '두부·계란·유제품', emoji: '🧈', section: 'dairy' },
-                { name: '달걀', qty: '6개', price: 3000, type: 'food', cat: '두부·계란·유제품', emoji: '🥚', section: 'dairy' },
-                { name: '수세미', qty: '1개', price: 2000, type: 'living', cat: '주방용품', emoji: '🧽' }
-              ]
-            }],
-            fuel: []
-          });
-        }, 800);
-        if (opts && opts.signal) {
-          opts.signal.addEventListener('abort', function () {
-            clearTimeout(timer);
-            var e = new Error('aborted'); e.name = 'AbortError'; e.code = 'aborted'; reject(e);
-          });
-        }
+      if (window.__SAMPLE_OVERRIDE) return Promise.resolve(window.__SAMPLE_OVERRIDE); /* 예시 데이터 만들 때만 씀 */
+      var files = (opts && opts.images) || [];
+      if (!window.ReceiptOCR) { var e0 = new Error('OCR 없음'); e0.code = 'upstream_error'; return Promise.reject(e0); }
+      return window.ReceiptOCR.read(files, { signal: opts && opts.signal }).catch(function (e) {
+        if (e && e.code === 'aborted') throw e;
+        console.error(e);
+        var e2 = new Error(e && e.message || '읽지 못했어요'); e2.code = 'upstream_error'; throw e2;
       });
     }
   };

@@ -60,7 +60,8 @@
 - 처음 열면 예시 데이터(재료 23개, 끼니 10개, 영수증 5장)가 들어 있습니다. 모두 가상 데이터입니다. ([자세히](docs/usage.md#예시테스트-데이터))
 - 데이터는 그 기기의 브라우저(IndexedDB)에만 저장됩니다.
 - 주소 끝에 `?reset`을 붙이면 처음 상태로, `?empty`를 붙이면 빈 냉장고로 시작합니다.
-- 📷 영수증 인식은 실제 AI 대신 [예시 영수증](data/sample/README.md) 결과를 보여 줍니다.
+- 📷 영수증 사진은 서버로 보내지 않고 **휴대폰 브라우저 안에서 글자 인식(OCR)** 으로 읽습니다. 처음 한 번은 인식 엔진(약 5MB)을 내려받느라 30초쯤 걸립니다.
+- 영수증이 없으면 [테스트용 영수증 사진](data/sample/README.md#테스트용-영수증-사진)으로 해 보세요.
 
 <details>
 <summary>내 컴퓨터에서 실행하기</summary>
@@ -80,7 +81,7 @@ python3 -m http.server 8000
 
 | 버전 | 용도 | 저장 | 영수증 인식 |
 | --- | --- | --- | --- |
-| [독립 실행 버전](https://khj1870-robotics.github.io/our-home-fridge/app/) (`app/`) | 기능 시연 | 브라우저(IndexedDB) | 예시 결과 |
+| [독립 실행 버전](https://khj1870-robotics.github.io/our-home-fridge/app/) (`app/`) | 기능 시연 | 브라우저(IndexedDB) | 브라우저 안 OCR + 규칙 |
 | [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 새 디자인 시안 | 글씨 크기만 | 없음 |
 | 본 앱 (Claude 아티팩트) | 실제 사용 | Claude 저장소 | Claude AI |
 
@@ -134,8 +135,8 @@ python3 -m http.server 8000
 <td width="300" valign="top"><img src="docs/images/guide/04-receipt-photo.png" alt="사진 분석 창" width="280"></td>
 <td valign="top">
 <p><b>사진 분석 창</b></p>
-<ol><li>넣은 사진. ×로 뺄 수 있어요.</li><li><b>분석하기</b>를 누르면 품목·가격 초안이 나와요.</li></ol>
-<blockquote>독립 실행 버전은 실제 AI 대신 예시 영수증(두부·달걀·수세미, 9,000원) 결과를 보여 줘요.</blockquote>
+<ol><li>넣은 사진. ×로 뺄 수 있어요. 한 번에 4장까지.</li><li><b>분석하기</b>를 누르면 사진의 글자를 읽어 가게·날짜·품목·가격·할인·배송비를 뽑아요.</li></ol>
+<blockquote>사진은 서버로 보내지 않고 브라우저 안에서 읽어요(Tesseract.js). 처음 한 번은 엔진을 내려받느라 30초쯤 걸려요. 영수증을 평평하게 펴고, 글자가 화면을 가득 채우게 찍으면 잘 읽혀요.</blockquote>
 </td>
 </tr></table>
 
@@ -143,7 +144,7 @@ python3 -m http.server 8000
 <td width="300" valign="top"><img src="docs/images/guide/05-receipt-result.png" alt="분석 결과" width="280"></td>
 <td valign="top">
 <p><b>분석 결과 확인</b></p>
-<ol><li><b>날짜·가게·전체 할인</b>: 쿠폰 할인은 여기 적으면 품목 가격에 비례해 나눠져요.</li><li><b>품목</b>: 이름·가격을 고치고, 체크를 빼면 그 품목은 빠져요. <code>…</code>로 칸·분류를 바꿔요.</li><li><b>식재료는 냉장고 칸에도 넣기</b>: 켜 두면 식재료가 바로 냉장고에 들어가요.</li><li><b>맞아요, 반영</b>: 가계부와 냉장고에 저장.</li></ol>
+<ol><li><b>날짜·가게·전체 할인</b>: 영수증의 할인 줄(행사할인·쿠폰)을 모아 여기 넣어요. 품목 가격에 비례해 나눠져요.</li><li><b>품목</b>: 읽은 초안이에요. 잘못 읽은 이름(예: <code>양파 1.5 8</code> → <code>양파</code>)·가격을 고치고, 체크를 빼면 그 품목은 빠져요. <code>…</code>로 칸·분류를 바꿔요. 아래에 품목 합계와 영수증 합계가 같은지 보여 줘요.</li><li><b>맞아요, 반영</b>: 가계부와 냉장고에 저장. (그 아래 '식재료는 냉장고 칸에도 넣기'를 켜 두면 식재료가 바로 냉장고에 들어가요.)</li></ol>
 </td>
 </tr></table>
 
@@ -151,7 +152,7 @@ python3 -m http.server 8000
 <td width="300" valign="top"><img src="docs/images/guide/06-receipt-applied.png" alt="반영 완료" width="280"></td>
 <td valign="top">
 <p><b>반영된 결과</b></p>
-<ol><li><b>두부</b>가 새로 들어왔어요. 같은 재료를 또 사면 <code>2묶음</code>처럼 산 날별로 따로 세고, 먼저 산 것부터 써요.</li><li><b>달걀</b>도 <code>2묶음</code>. 아래 알림에 가계부 3개·냉장고 2개·장바구니 정리 결과가 나와요.</li></ol>
+<ol><li><b>삼겹살</b>은 고기 칸에, </li><li><b>두부</b>는 두부·계란 칸에 이름으로 칸을 추측해 들어갔어요. 아래 알림에 가계부 7개·냉장고 6개(수세미는 생활용품이라 가계부에만) 결과가 나와요. 같은 재료를 또 사면 <code>2묶음</code>처럼 산 날별로 따로 세고, 먼저 산 것부터 써요.</li></ol>
 </td>
 </tr></table>
 
@@ -362,7 +363,7 @@ scripts/          일정 동기화 스크립트 (Python)
 
 | 어디에 | 무엇을 |
 | --- | --- |
-| 앱 안 | 영수증 사진 읽기 (본 앱에서만). 재고·단가 계산은 AI 없이 앱이 함 |
+| 앱 안 | 영수증 사진 읽기: 공개 버전은 브라우저 안 OCR([Tesseract.js](https://github.com/naptha/tesseract.js)) + 규칙, 본 앱은 Claude. 재고·단가 계산은 AI 없이 앱이 함 |
 | 개발 | Claude: 기획·코드·문서 / ChatGPT: 공식 문서 조사·일정 정리 / GitHub Copilot: PR 리뷰(예정) |
 
 자세한 내용은 [AI 사용 범위](docs/ai.md)에 있습니다.
@@ -370,5 +371,6 @@ scripts/          일정 동기화 스크립트 (Python)
 ## 📚 참고 자료 · 라이선스
 
 - [개발에 참고한 공식 문서 정리](docs/references/official-docs-gpt.md)
+- 영수증 글자 인식: [Tesseract.js](https://github.com/naptha/tesseract.js)와 한국어 학습 데이터(둘 다 Apache License 2.0), jsDelivr CDN에서 불러옴
 - 배너는 직접 만든 SVG이며, 글씨체 [Gaegu](https://fonts.google.com/specimen/Gaegu)·[Gamja Flower](https://fonts.google.com/specimen/Gamja+Flower)(SIL Open Font License)를 썼습니다.
 - [MIT License](LICENSE) © 2026 khj1870-robotics
