@@ -92,195 +92,45 @@ python3 -m http.server 8000
 
 ## 📱 사용 방법
 
-모든 화면은 [바로 써보기](https://khj1870-robotics.github.io/our-home-fridge/) 주소를 예시 데이터로 연 그대로입니다. **빨간 번호**가 설명 번호와 짝입니다. 🖐 표시는 꾹 눌러 끌어다 놓는(드래그 앤 드롭) 동작이고, 빨간 동그라미가 손가락 위치입니다.
+데모 화면은 현재 [`app/demo-data.js`](app/demo-data.js)의 가상 데이터로 새로 캡처했습니다. 날짜는 캡처 당시 예시이며, 앱 안의 데이터 날짜는 데모를 여는 날을 기준으로 바뀝니다. 처음부터 둘러보려면 [데모 열기](https://khj1870-robotics.github.io/our-home-fridge/app/)를 누르고, 저장된 변경은 화면의 **데모 초기화** 버튼으로 샘플 상태로 되돌릴 수 있습니다.
 
-순서: [1. 냉장고](#1-냉장고-보기) → [2. 영수증](#2-장-보고-영수증-찍기) → [3. 식단](#3-식단-짜기) → [4. 먹음](#4-먹고-체크하기) → [5. 기록](#5-기록-보기) → [6. 요리·레시피](#6-요리-만들기레시피북장바구니)
+사용 흐름: 영수증 촬영 → 분석 결과 확인·저장 → 냉장고 재고 확인 → 식단 계획 → 먹음 처리 → 지난 식단·가계부 확인
 
-### 1. 냉장고 보기
+### 1. 영수증 사진 찍기
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/01-fridge.png" alt="냉장고 탭" width="280"></td>
-<td valign="top">
-<p><b>냉장고 탭</b></p>
-<ol><li><b>칸</b>: 빨리 먹어야 하는 순서(요리 → 채소 → 고기 → 두부·계란 …)로 쌓여 있어요. <b>+</b> 로 재료를 직접 넣어요.</li><li><b>❗ 처리 1순위</b>: 먼저 먹기로 표시한 재료는 칸 맨 앞에 와요. <code>D-1</code>은 유통기한까지 남은 날, <code>내일</code>은 식단에 잡힌 날이에요.</li><li><b>오늘이 기한</b>(<code>D-day</code>)인 재료. <code>오늘</code> 꼬리표는 오늘 식단에 쓰기로 한 표시예요.</li><li><b>❄ 냉동</b>: 냉동 재료는 하늘색으로 보여요.</li><li><b>아래 두 버튼</b>: 🍲 요리 만들기·레시피북·장바구니, 📷 영수증 찍기.</li></ol>
-</td>
-</tr></table>
+<p align="center"><img src="docs/images/demo/01-receipt-start.png" alt="데모의 영수증 사진 입력 메뉴" width="320"></p>
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/02-item-bubble.png" alt="재료 말풍선" width="280"></td>
-<td valign="top">
-<p><b>재료를 눌렀을 때</b></p>
-<ol><li>재료를 한 번 누르면 말풍선이 떠요.</li><li><b>먼저 먹기 · 유통기한 · 다 씀 · 버리기</b>. 버리면 '버린 돈'으로 따로 기록돼요.</li><li><b>연필</b>: 이름, 양, 칸, 가격 등 자세히 고치기.</li></ol>
-</td>
-</tr></table>
+냉장고 화면의 카메라 버튼을 누르고 **카메라로 찍기** 또는 **앨범에서 고르기**를 선택합니다. 한 번에 최대 4장까지 추가할 수 있어요. 사진 분석 시험에는 저장소의 [가상 영수증 예시 1](data/sample/receipt-photo-1.jpg)이나 [예시 2](data/sample/receipt-photo-2.jpg)를 사용할 수 있습니다. 이 사진들은 아래 데모 재고와 별도의 OCR 테스트용입니다.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/gifs/drag-fridge-move.gif" alt="재료 칸 옮기기" width="280"></td>
-<td valign="top">
-<p><b>🖐 재료를 다른 칸으로 옮기기</b></p>
-<p></p>
-<p>재료를 <b>꾹 누르면</b> 들어 올려지고, 옮길 칸이 초록 테두리로 표시돼요. 놓으면 그 칸으로 옮겨져요. (예: 그릭요거트를 간식 칸으로)</p>
-</td>
-</tr></table>
+### 2. 분석 결과 확인하고 저장하기
 
-### 2. 장 보고 영수증 찍기
+분석 결과는 저장 전 초안으로 표시됩니다. 날짜·가게·품목명·수량·가격·할인 등을 직접 확인하고 잘못 읽힌 값을 고친 뒤 **맞아요, 반영**을 누르세요. 확정한 구매 내역은 가계부에 기록되고, 식재료는 선택한 설정에 따라 냉장고 재고에 추가됩니다. 사진 전송과 기기 내 OCR 범위는 [AI 사용 범위](docs/ai.md)를 참고하세요.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/03-camera-menu.png" alt="카메라 버튼" width="280"></td>
-<td valign="top">
-<p><b>📷 버튼</b></p>
-<ol><li><b>카메라로 찍기</b> 또는 <b>앨범에서 고르기</b>. 영수증·주문내역 캡처·주유 영수증을 여러 장 한 번에 넣을 수 있어요.</li></ol>
-</td>
-</tr></table>
+데모에는 기능 확인용 가상 영수증 1장과 품목 9개가 이미 등록되어 있습니다. 저장된 구매 내역은 가계부에서 확인할 수 있습니다.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/04-receipt-photo.png" alt="사진 분석 창" width="280"></td>
-<td valign="top">
-<p><b>사진 분석 창</b></p>
-<ol><li>넣은 사진. ×로 뺄 수 있어요. 한 번에 4장까지.</li><li><b>분석하기</b>를 누르면 사진의 글자를 읽어 가게·날짜·품목·가격·할인·배송비를 뽑아요.</li></ol>
-<blockquote>현재 공개 설정에서는 사진을 Gemini Worker로 보내 분석해요. Worker 주소를 비워 두면 브라우저 안에서 Tesseract.js로 읽어요. 어느 방식이든 결과는 초안이며, 사람이 고친 뒤 반영해요. 사진 처리에 관한 자세한 내용은 <a href="docs/ai.md">AI 사용 범위</a>를 확인하세요.</blockquote>
-</td>
-</tr></table>
+<p align="center"><img src="docs/images/demo/02-ledger.png" alt="데모 영수증의 구매 내역과 가계부" width="320"></p>
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/05-receipt-result.png" alt="분석 결과" width="280"></td>
-<td valign="top">
-<p><b>분석 결과 확인</b></p>
-<ol><li><b>날짜·가게·전체 할인</b>: 영수증의 할인 줄(행사할인·쿠폰)을 모아 여기 넣어요. 품목 가격에 비례해 나눠져요.</li><li><b>품목</b>: 읽은 초안이에요. 잘못 읽은 이름(예: <code>양파 1.5 8</code> → <code>양파</code>)·가격을 고치고, 체크를 빼면 그 품목은 빠져요. <code>…</code>로 칸·분류를 바꿔요. 아래에 품목 합계와 영수증 합계가 같은지 보여 줘요.</li><li><b>맞아요, 반영</b>: 가계부와 냉장고에 저장. (그 아래 '식재료는 냉장고 칸에도 넣기'를 켜 두면 식재료가 바로 냉장고에 들어가요.)</li></ol>
-</td>
-</tr></table>
+### 3. 냉장고 재고 확인하기
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/06-receipt-applied.png" alt="반영 완료" width="280"></td>
-<td valign="top">
-<p><b>반영된 결과</b></p>
-<ol><li><b>삼겹살</b>은 고기 칸에, </li><li><b>두부</b>는 두부·계란 칸에 이름으로 칸을 추측해 들어갔어요. 아래 알림에 가계부 7개·냉장고 6개(수세미는 생활용품이라 가계부에만) 결과가 나와요. 같은 재료를 또 사면 <code>2묶음</code>처럼 산 날별로 따로 세고, 먼저 산 것부터 써요.</li></ol>
-</td>
-</tr></table>
+<p align="center"><img src="docs/images/demo/03-fridge.png" alt="현재 데모 재료와 완성 요리" width="320"></p>
 
-### 3. 식단 짜기
+데모에는 두부·달걀·대파·양파·애호박·버섯·김치·닭가슴살·쌀과 완성 요리 2개가 들어 있습니다. 버섯두부찌개와 닭가슴살애호박볶음은 각각 2인분이며, 식단에 넣는 것만으로는 원재료가 줄지 않습니다. 재료를 눌러 양이나 보관 정보를 확인·수정할 수도 있어요.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/07-plan.png" alt="식단표" width="280"></td>
-<td valign="top">
-<p><b>식단표 탭</b></p>
-<ol><li><b>오늘 칸</b>(가운데 초록). 왼쪽은 어제, 오른쪽은 내일이에요. ‹ › 로 날을 넘겨요.</li><li><b>지난 끼니</b>: <code>✓ 먹음</code>과 1인 가격이 붙어 있어요.</li><li><b>냉장고 미리보기</b>: 먼저 먹을 재료가 앞에 와요. 여기서 재료를 끼니로 끌어다 넣어요(아래 🖐).</li><li><b>다시 땡기나요?</b>: 예전에 먹은 메뉴 추천. 버튼이나 끌어다 놓기로 식단에 넣어요.</li></ol>
-</td>
-</tr></table>
+### 4. 식단 계획하기
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/gifs/drag-item-to-meal.gif" alt="재료를 끼니에" width="280"></td>
-<td valign="top">
-<p><b>🖐 냉장고 재료를 끼니에 넣기</b></p>
-<p></p>
-<p>아래 냉장고 카드(바나나)를 <b>꾹 눌러</b> 끼니 칸에 놓으면 그 끼니 재료가 돼요. 재고는 아직 줄지 않고 <code>오늘 간식</code> 꼬리표만 붙어요.</p>
-</td>
-</tr></table>
+<p align="center"><img src="docs/images/demo/04-plan.png" alt="데모 재고와 내일 예정 메뉴가 보이는 식단표" width="320"></p>
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/gifs/drag-recipe-to-meal.gif" alt="추천 메뉴를 끼니에" width="280"></td>
-<td valign="top">
-<p><b>🖐 추천 메뉴를 식단에 넣기</b></p>
-<p></p>
-<p><b>다시 땡기나요?</b> 카드를 꾹 눌러 원하는 끼니(내일 아침)에 놓아요.</p>
-</td>
-</tr></table>
+**식단표** 탭에서 끼니 칸을 눌러 메뉴를 추가하거나 냉장고 재료·완성 요리를 끌어다 놓으세요. 데모에는 내일 저녁 두부계란덮밥이 예정되어 있고, 완성 요리도 식단에 넣어 볼 수 있습니다. 계획을 수정해도 먹음 처리 전에는 재고가 차감되지 않습니다.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/gifs/drag-meal-copy.gif" alt="끼니 복제" width="280"></td>
-<td valign="top">
-<p><b>🖐 끼니를 다른 날로 복제</b></p>
-<p></p>
-<p>이미 짠 끼니를 <b>꾹 눌러</b> 다른 날 칸에 놓으면 그대로 복제돼요. 한 솥 요리를 여러 끼니에 나눠 먹을 때 편해요.</p>
-</td>
-</tr></table>
+### 5. 먹음 처리하기
 
-### 4. 먹고 체크하기
+식사를 마친 뒤 해당 끼니를 열어 **먹음**을 누릅니다. 연결된 재료의 지정량과 요리 재료가 이때 반영되며, 잘못 체크했다면 **먹음 해제**로 취소할 수 있습니다. 취소하면 차감도 복구됩니다.
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/08-meal-menu.png" alt="끼니 메뉴" width="280"></td>
-<td valign="top">
-<p><b>끼니 칸을 눌렀을 때</b></p>
-<ol><li>누른 끼니.</li><li><b>먹음 · 복제 · 편집 · 삭제</b>.</li></ol>
-</td>
-</tr></table>
+### 6. 지난 식단과 지출 확인하기
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/09-meal-detail.png" alt="끼니 상세" width="280"></td>
-<td valign="top">
-<p><b>편집(상세창)</b></p>
-<ol><li><b>먹음</b>: 이걸 눌러야 재고에서 빠져요. 건너뜀·재료 수정도 여기서.</li><li><b>메뉴별 1인 가격</b>: 쓴 재료값 ÷ 먹은 사람 수로 자동 계산돼요.</li><li><b>쓸 재료</b>: <code>재료 보기</code>를 누르면 이 끼니에 들어가는 재료가 보여요.</li></ol>
-</td>
-</tr></table>
+<p align="center"><img src="docs/images/demo/05-history.png" alt="최근 먹은 세 끼와 지난 식단 기록" width="320"></p>
 
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/10-meal-eaten.png" alt="먹음 처리" width="280"></td>
-<td valign="top">
-<p><b>먹음을 누른 뒤</b></p>
-<ol><li>버튼이 <b>먹음 해제</b>로 바뀌어요. 잘못 눌렀으면 다시 누르면 돼요.</li><li>알림: 냉장고에서 재료 3개를 뺐다고 알려 줘요.</li></ol>
-</td>
-</tr></table>
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/11-fridge-after.png" alt="먹은 뒤 냉장고" width="280"></td>
-<td valign="top">
-<p><b>먹은 뒤 냉장고</b></p>
-<ol><li><b>요리 칸</b>: 된장찌개를 다 먹어서 비었어요.</li><li><b>양파</b>: 2개 → 1개로 줄었어요.</li><li><b>고기 칸</b>: 제육볶음에 쓴 돼지 앞다리살이 빠졌어요.</li></ol>
-</td>
-</tr></table>
-
-### 5. 기록 보기
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/12-history.png" alt="지난 식단" width="280"></td>
-<td valign="top">
-<p><b>지난 식단 탭</b></p>
-<ol><li><b>달력</b>: 날마다 먹은 끼니(점)와 하루 식비. 날을 누르면 그날 식단이 아래에 나와요.</li><li><b>요약</b>: 끼니 수와 식료품 값.</li><li><b>순위</b>: 자주 먹은 메뉴, 많이 쓴 재료, 자주 산 재료.</li></ol>
-</td>
-</tr></table>
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/13-ledger.png" alt="가계부" width="280"></td>
-<td valign="top">
-<p><b>가계부 탭</b></p>
-<ol><li><b>이번달 숨쉬기 비용</b>: 식재료 + 생활용품 + 교통비.</li><li><b>비율 그래프</b>: 식재료·생활용품을 분류별로. 아래 버튼으로 목록을 봐요.</li><li><b>교통비</b>: 주유 기록과 평균 리터당 가격. <b>사진으로 추가</b>·<b>직접 추가</b>는 위쪽 버튼.</li></ol>
-</td>
-</tr></table>
-
-### 6. 요리 만들기·레시피북·장바구니
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/14-cook-menu.png" alt="요리 버튼" width="280"></td>
-<td valign="top">
-<p><b>🍲 버튼</b></p>
-<ol><li><b>새 요리 만들기 · 레시피북 · 장바구니</b>.</li></ol>
-</td>
-</tr></table>
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/gifs/drag-to-pot.gif" alt="솥에 담기" width="280"></td>
-<td valign="top">
-<p><b>🖐 재료를 솥에 담아 요리 만들기</b></p>
-<p></p>
-<p><code>새 요리 만들기</code>를 누르면 솥이 나와요. 재료를 <b>끌어서 솥에 놓거나</b> 눌러서 담고, <b>요리하기</b>를 누르면 요리 칸에 새 요리가 생겨요. 요리는 여러 끼니에 나눠 먹을 수 있어요.</p>
-</td>
-</tr></table>
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/15-recipe-book.png" alt="레시피북" width="280"></td>
-<td valign="top">
-<p><b>레시피북</b></p>
-<ol><li><b>정렬</b>: 최근 추가 · 이름순 · 바로 가능.</li><li><b>지금 냉장고로</b>: <code>바로 가능</code>, <code>하나 부족</code>, <code>재료 부족</code>으로 표시돼요. 누르면 필수·선택 재료와 사진이 펼쳐져요.</li></ol>
-</td>
-</tr></table>
-
-<table><tr>
-<td width="300" valign="top"><img src="docs/images/guide/16-shopping-list.png" alt="장바구니" width="280"></td>
-<td valign="top">
-<p><b>장바구니</b></p>
-<ol><li>살 것을 적고 <b>추가</b>.</li><li>다 사면 <b>영수증 추가</b>로 바로 ② 영수증 찍기로 이어져요.</li></ol>
-</td>
-</tr></table>
+**지난 식단** 탭에서는 날짜별 메뉴와 자주 먹은 메뉴를 확인하고, **가계부** 탭에서는 영수증 지출과 분류별 합계를 볼 수 있습니다. 데모에는 3일 전부터 어제까지의 저녁 메뉴 3개가 가상 기록으로 저장되어 있습니다.
 
 ## 🛠 개발 과정
 
