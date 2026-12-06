@@ -57,7 +57,7 @@
 
 설치·로그인 없이 휴대폰 브라우저로 엽니다.
 
-- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 가상 재료 9개, 품목 9개가 담긴 영수증 1장, 최근 먹은 메뉴와 예정 끼니, 레시피 4개로 기능을 둘러볼 수 있습니다.
+- **[데모](https://khj1870-robotics.github.io/our-home-fridge/app/)** 는 가상 재료 9개와 완성 요리 2개, 품목 9개가 담긴 영수증 1장, 최근 먹은 메뉴와 예정 끼니, 레시피 4개로 기능을 둘러볼 수 있습니다.
 - **[개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)** 은 빈 상태로 열리며, 데모와 저장소가 분리되어 있습니다.
 - 두 버전 모두 방문자끼리 데이터를 공유하지 않으며, 각 브라우저(IndexedDB)에만 저장됩니다. 기기 간 동기화·클라우드 백업은 없습니다.
 - 데모는 화면의 **데모 초기화** 버튼 또는 `?reset`으로 샘플을 복원할 수 있습니다. 데모 비우기는 `?empty`, 개인용 비우기는 `?mode=personal&reset`을 주소에 붙입니다.
