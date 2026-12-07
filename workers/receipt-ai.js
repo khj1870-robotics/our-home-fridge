@@ -75,10 +75,20 @@ function err(code, status, origin) {
   return json({ error: { code } }, status, origin);
 }
 
-function logGeminiFailure(stage, model, startedAt, details) {
+function workerLocation(request) {
+  const cf = request.cf || {};
+  return {
+    colo: String(cf.colo || '').slice(0, 12),
+    country: String(cf.country || '').slice(0, 2),
+    placement: String(request.headers.get('cf-placement') || '').slice(0, 40)
+  };
+}
+
+function logGeminiFailure(request, stage, model, startedAt, details) {
   console.error('Gemini analysis failed', {
     stage,
     model,
+    ...workerLocation(request),
     elapsedMs: Date.now() - startedAt,
     ...details
   });
@@ -162,7 +172,7 @@ export default {
         })
       });
     } catch (e) {
-      logGeminiFailure('fetch', model, startedAt, {
+      logGeminiFailure(request, 'fetch', model, startedAt, {
         errorName: String(e && e.name || 'Error').slice(0, 80),
         errorMessage: errorMessage(e)
       });
@@ -175,7 +185,7 @@ export default {
         const body = await upstream.clone().json();
         upstreamError = body && body.error || {};
       } catch (_) {}
-      logGeminiFailure('http_response', model, startedAt, {
+      logGeminiFailure(request, 'http_response', model, startedAt, {
         httpStatus: upstream.status,
         apiStatus: typeof upstreamError.status === 'string' ? upstreamError.status.slice(0, 80) : '',
         apiMessage: errorMessage(upstreamError.message || ''),
@@ -189,7 +199,7 @@ export default {
     try {
       body = await upstream.json();
     } catch (e) {
-      logGeminiFailure('response_json', model, startedAt, {
+      logGeminiFailure(request, 'response_json', model, startedAt, {
         errorName: String(e && e.name || 'Error').slice(0, 80),
         errorMessage: errorMessage(e)
       });
@@ -201,7 +211,7 @@ export default {
       .map(part => part.text || '')
       .join('');
     if (!text) {
-      logGeminiFailure('empty_candidate', model, startedAt, {
+      logGeminiFailure(request, 'empty_candidate', model, startedAt, {
         promptBlockReason: String(body && body.promptFeedback && body.promptFeedback.blockReason || '').slice(0, 80),
         finishReasons: candidates.map(candidate => String(candidate && candidate.finishReason || '').slice(0, 80))
       });
@@ -212,7 +222,7 @@ export default {
     try {
       result = JSON.parse(text);
     } catch (e) {
-      logGeminiFailure('response_parse', model, startedAt, {
+      logGeminiFailure(request, 'response_parse', model, startedAt, {
         errorName: String(e && e.name || 'Error').slice(0, 80),
         errorMessage: errorMessage(e),
         finishReasons: candidates.map(candidate => String(candidate && candidate.finishReason || '').slice(0, 80))
@@ -220,7 +230,7 @@ export default {
       return err('invalid_json', 502, allowedOrigin);
     }
     if (!result || !Array.isArray(result.receipts) || !Array.isArray(result.fuel)) {
-      logGeminiFailure('response_shape', model, startedAt, {
+      logGeminiFailure(request, 'response_shape', model, startedAt, {
         hasReceipts: !!result && Array.isArray(result.receipts),
         hasFuel: !!result && Array.isArray(result.fuel)
       });
@@ -234,6 +244,7 @@ export default {
     result.notes = typeof result.notes === 'string' ? result.notes.slice(0, 120) : '';
     console.log('Gemini analysis succeeded', {
       model,
+      ...workerLocation(request),
       elapsedMs: Date.now() - startedAt,
       receiptCount: result.receipts.length,
       fuelCount: result.fuel.length
