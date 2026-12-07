@@ -4,32 +4,32 @@ const MAX_REQUEST_BYTES = 24 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const RESPONSE_SCHEMA = {
-  type: 'OBJECT',
+  type: 'object',
   properties: {
-    notes: { type: 'STRING' },
+    notes: { type: 'string' },
     receipts: {
-      type: 'ARRAY',
+      type: 'array',
       items: {
-        type: 'OBJECT',
+        type: 'object',
         properties: {
-          date: { type: 'STRING' },
-          discount: { type: 'NUMBER' },
-          store: { type: 'STRING' },
-          shipping: { type: 'NUMBER' },
-          total: { type: 'NUMBER' },
+          date: { type: 'string' },
+          discount: { type: 'number' },
+          store: { type: 'string' },
+          shipping: { type: 'number' },
+          total: { type: 'number' },
           items: {
-            type: 'ARRAY',
+            type: 'array',
             items: {
-              type: 'OBJECT',
+              type: 'object',
               properties: {
-                name: { type: 'STRING' },
-                qty: { type: 'STRING' },
-                price: { type: 'NUMBER' },
-                type: { type: 'STRING', enum: ['food', 'living'] },
-                cat: { type: 'STRING' },
-                emoji: { type: 'STRING' },
-                section: { type: 'STRING', enum: ['veg', 'meat', 'dairy', 'cooked', 'sauce', 'snack', 'pantry'] },
-                frozen: { type: 'BOOLEAN' }
+                name: { type: 'string' },
+                qty: { type: 'string' },
+                price: { type: 'number' },
+                type: { type: 'string', enum: ['food', 'living'] },
+                cat: { type: 'string' },
+                emoji: { type: 'string' },
+                section: { type: 'string', enum: ['veg', 'meat', 'dairy', 'cooked', 'sauce', 'snack', 'pantry'] },
+                frozen: { type: 'boolean' }
               },
               required: ['name', 'qty', 'price', 'type', 'cat', 'emoji', 'section', 'frozen']
             }
@@ -39,18 +39,18 @@ const RESPONSE_SCHEMA = {
       }
     },
     fuel: {
-      type: 'ARRAY',
+      type: 'array',
       items: {
-        type: 'OBJECT',
+        type: 'object',
         properties: {
-          date: { type: 'STRING' },
-          station: { type: 'STRING' },
-          kind: { type: 'STRING' },
-          liters: { type: 'NUMBER' },
-          unit: { type: 'NUMBER' },
-          amount: { type: 'NUMBER' },
-          odometer: { type: 'NUMBER' },
-          full: { type: 'STRING', enum: ['Y', 'N', '?'] }
+          date: { type: 'string' },
+          station: { type: 'string' },
+          kind: { type: 'string' },
+          liters: { type: 'number' },
+          unit: { type: 'number' },
+          amount: { type: 'number' },
+          odometer: { type: 'number' },
+          full: { type: 'string', enum: ['Y', 'N', '?'] }
         },
         required: ['date', 'station', 'kind', 'liters', 'unit', 'amount', 'odometer', 'full']
       }
