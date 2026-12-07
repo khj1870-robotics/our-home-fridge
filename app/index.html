@@ -1370,6 +1370,14 @@ body{padding-block:14px 30px}
 .rpl button{--bx:#C9A12E;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px;padding:8px 5px;border:0;border-radius:18px;background:var(--shell);color:var(--fg);text-align:center;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bx) 45%,transparent),0 3px 0 color-mix(in srgb,var(--bx) 30%,transparent)}
 .rpl button:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bx) 45%,transparent),0 1px 0 color-mix(in srgb,var(--bx) 30%,transparent)}
 .rpl button.none{opacity:.5}
+.exl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:4px}
+@media (min-width:480px){.exl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.exl button{display:flex;flex-direction:column;gap:6px;padding:8px;border:0;border-radius:16px;background:var(--shell);color:var(--fg);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#C9A12E 40%,transparent),0 3px 0 color-mix(in srgb,#C9A12E 25%,transparent)}
+.exl button:active{transform:translateY(2px)}
+.exl button:disabled{opacity:.5;cursor:default}
+.exl img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--head)}
+.exl b{font-size:14px}
+.exl .exm{font-size:12px;color:var(--fg2);line-height:1.35}
 .rpi{color:var(--bx)}.rpi svg{width:22px;height:22px}
 .rpn{font-size:12.5px;font-weight:700;line-height:1.25;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rpc{font-size:10.5px;color:color-mix(in srgb,var(--bx) 70%,var(--fg2));font-weight:600}
@@ -1602,7 +1610,7 @@ body.dialing #b-cook,body.dialing #b-shop{z-index:46}
 .cdial.chick{flex-direction:column;align-items:flex-end;gap:14px;z-index:47}
 .cdial.chick button{flex-direction:row-reverse;gap:10px;height:auto;padding:0;border-radius:0;background:transparent;box-shadow:none;color:#6B4E00;transform:translateY(16px) scale(.85)}
 .cdial.chick.in button{transform:none}
-.cdial.chick button:nth-child(1){transition-delay:.08s}.cdial.chick button:nth-child(2){transition-delay:.04s}
+.cdial.chick button:nth-child(1){transition-delay:.08s}.cdial.chick button:nth-child(2){transition-delay:.04s}.cdial.chick button:nth-child(3){transition-delay:0s}
 .cdial.chick .di{width:54px;height:54px;border-radius:19px;background:#FFD93B;color:#6B4E00;border:3px solid #F2B705;box-shadow:0 4px 0 #D99A00,0 8px 14px rgba(120,80,0,.2);box-sizing:border-box}
 .cdial.chick .di svg{width:25px;height:25px;stroke-width:2.3}
 .cdial.chick .dl{display:inline-block;padding:9px 14px;border-radius:14px;background:#FFFBEA;border:2.5px solid #F2B705;box-shadow:0 3px 0 #D99A00;font:400 16px/1 'Jua','Noto Sans KR',sans-serif;color:#6B4E00;white-space:nowrap}
@@ -1921,6 +1929,7 @@ body.dialing #b-cook,body.dialing #b-shop{z-index:46}
     <div class="acts" style="margin-bottom:8px">
       <button type="button" class="btn fl" id="as-cam">＋ 찍기</button>
       <button type="button" class="btn fl" id="as-pick">＋ 고르기</button>
+      <button type="button" class="btn fl" id="as-ex" hidden>＋ 예시 영수증</button>
     </div>
     <p class="fn" id="as-privacy"></p>
     <input type="file" id="in-cam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
@@ -5049,6 +5058,39 @@ $('#as-x').addEventListener('click',closeAsheet);
 $('#ash').addEventListener('click',function(e){if(e.target===$('#ash'))closeAsheet();});
 $('#as-cam').addEventListener('click',function(){pickPhoto('in-cam');});
 $('#as-pick').addEventListener('click',function(){pickPhoto('in-pick');});
+/* demo only: try the app with sample receipt photos kept in the repository (personal details covered) */
+var EX_RC=(window.claude&&window.claude.standalone&&new URLSearchParams(location.search).get('mode')!=='personal'&&Array.isArray(window.FRIDGE_SAMPLE_RECEIPTS)&&window.FRIDGE_SAMPLE_RECEIPTS.length)?window.FRIDGE_SAMPLE_RECEIPTS:null;
+if(EX_RC)$('#as-ex').hidden=false;
+$('#as-ex').addEventListener('click',function(){openExPick();});
+function openExPick(){
+  if(!EX_RC||readOnly)return;
+  if(!photoOK()){if($('#ash').hidden)openAsheet();setMsg(photoWhy()||'사진을 쓸 수 없어요.',true);return;}
+  var o=document.createElement('div');o.className='rpick';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','예시 영수증 고르기');
+  o.innerHTML='<div class="rpbox"><div class="rphd"><b>예시 영수증 써 보기</b><button type="button" data-exx aria-label="닫기">×</button></div><p class="rpsub">실제 영수증 사진이에요. 카드번호·승인번호 같은 개인정보는 가렸어요. 하나를 고르면 사진 분석에 들어가요.</p><div class="exl">'+
+    EX_RC.map(function(r,i){return '<button type="button" data-exi="'+i+'"><img src="'+esc(r.thumb)+'" alt="'+esc(r.store+' 영수증')+'" loading="lazy"><b>'+esc(r.store)+'</b><span class="exm">'+esc(r.date)+' · '+r.total.toLocaleString('ko-KR')+'원<br>'+esc(r.note)+'</span></button>';}).join('')+'</div></div>';
+  document.body.appendChild(o);document.body.classList.add('lock');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('in');});});
+  var busy=false;
+  function close(){o.classList.remove('in');if($('#ash').hidden)document.body.classList.remove('lock');setTimeout(function(){o.remove();},220);}
+  o.addEventListener('click',function(e){
+    if(e.target===o||e.target.closest('[data-exx]')){if(!busy)close();return;}
+    var b=e.target.closest('[data-exi]');if(!b||busy)return;
+    var r=EX_RC[+b.dataset.exi];if(!r)return;
+    busy=true;[].forEach.call(o.querySelectorAll('[data-exi]'),function(x){x.disabled=true;});
+    b.querySelector('b').textContent='불러오는 중…';
+    fetch(r.src).then(function(res){if(!res.ok)throw new Error(res.status);return res.blob();}).then(function(bl){
+      var f=new File([bl],'receipt-'+r.id+'.jpg',{type:bl.type&&/^image\//.test(bl.type)?bl.type:'image/jpeg'});
+      close();
+      if($('#ash').hidden)openAsheet();
+      addPhotos([f]);
+      setMsg(r.store+' 예시 영수증을 넣었어요. 분석하기를 눌러 보세요.');
+    }).catch(function(){
+      busy=false;b.querySelector('b').textContent=r.store;
+      [].forEach.call(o.querySelectorAll('[data-exi]'),function(x){x.disabled=false;});
+      toast('예시 사진을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+    });
+  });
+}
 ['in-cam','in-pick'].forEach(function(id){
   document.body.appendChild($('#'+id));
   $('#'+id).addEventListener('change',function(e){
@@ -7048,7 +7090,8 @@ var DI={
   cart:'<svg viewBox="0 0 24 24"><path d="M3 4h2.4l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.6 8H6.3"/><circle cx="9.5" cy="19.3" r="1.3"/><circle cx="17" cy="19.3" r="1.3"/></svg>',
   neu:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   cam:'<svg viewBox="0 0 24 24"><path d="M3.5 8.5h3.2l1.8-2.6h7l1.8 2.6h3.2v10.5h-17z"/><circle cx="12" cy="13.3" r="3.6"/></svg>',
-  pic:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4.5 4.5"/></svg>'
+  pic:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5 4.5 4.5"/></svg>',
+  rcp:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>'
 };
 var dialFab=null;
 function openDial(fb,opts,onPick){
@@ -7121,7 +7164,9 @@ function potFill(ids){
 }
 $('#b-shop').addEventListener('click',function(e){
   e.stopPropagation();
-  openDial(this,[{k:'cam',i:'cam',t:'카메라로 찍기'},{k:'pick',i:'pic',t:'앨범에서 고르기'}],function(k){pickPhoto(k==='cam'?'in-cam':'in-pick');});
+  var o=[{k:'cam',i:'cam',t:'직접 촬영하기'},{k:'pick',i:'pic',t:'앨범에서 고르기'}];
+  if(EX_RC)o.push({k:'ex',i:'rcp',t:'예시 영수증 써 보기'});
+  openDial(this,o,function(k){if(k==='ex')openExPick();else pickPhoto(k==='cam'?'in-cam':'in-pick');});
 });
 $('#pb-cancel').addEventListener('click',exitCook);
 $('#pb-make').addEventListener('click',function(){ckOpen();});
