@@ -14,16 +14,17 @@
 
 **게으르지만 집밥은 해먹고 싶은 2인 가구를 위한 냉장고 비서 (모바일 웹앱)**
 
-[▶ 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [▶ 개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) · [데모 5분 체험](#-데모-5분-체험) · [기능별 사용법](#-기능별-사용법) · [구현 현황](docs/current-status.md) · [AI 사용 범위](docs/ai.md)
+[▶ 데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [▶ 개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) · [🎨 디자인 v2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) · [데모 5분 체험](#-데모-5분-체험) · [기능별 사용법](#-기능별-사용법) · [구현 현황](docs/current-status.md) · [AI 사용 범위](docs/ai.md)
 
 </div>
 
 > [!NOTE]
-> **제출 기한(2026-12-06) 이후 수정 안내**
-> 12월 7일에는 아래 세 가지만 바꿨습니다. 영수증 분석·재고·식단·가계부 계산 같은 **앱 기능은 바꾸지 않았습니다.**
-> 1. 예시 데이터 추가: 개인정보를 가린 실제 영수증 사진 10장 ([`data/sample/receipts/`](data/sample/receipts/))
-> 2. 데모에서 그 사진을 고르는 버튼 추가: 📷 버튼 → **예시 영수증 써 보기** (앱 코드 중 바뀐 곳은 이 버튼뿐)
-> 3. README 정리: 데모 사용법을 맨 앞으로 옮기고, AI 모델·사용 제한을 적음
+> **제출 기한(2026-12-06) 이후 변경 안내**
+> - 개인정보를 가린 실제 영수증 10장을 데모에서 시험할 수 있게 했습니다.
+> - 영수증 인식 Worker의 Gemini 응답 스키마를 수정하고, 실패 원인·Cloudflare 처리 위치를 확인하는 비민감 진단 로그를 추가했습니다. Worker 배치에는 `gcp:asia-east1` 힌트를 설정했습니다. 실제 처리 위치와 Gemini 지역 판정은 요청별로 달라질 수 있습니다.
+> - README 사용 안내를 갱신하고 디자인 v2 시안을 추가로 소개합니다.
+>
+> 냉장고·식단·가계부의 계산 규칙은 바꾸지 않았습니다. AI 사진 분석은 Gemini 응답이 연결·서버 오류 등으로 실패할 때 기기 내 OCR로 대체될 수 있으며, 분석 성공이나 배포 상태를 보장하지는 않습니다.
 >
 > 기한까지의 마지막 상태는 커밋 [`554f51f`](https://github.com/khj1870-robotics/our-home-fridge/tree/554f51f), 이후 바뀐 내용 전체는 [비교 화면](https://github.com/khj1870-robotics/our-home-fridge/compare/554f51f...main)에서 볼 수 있습니다.
 
@@ -59,6 +60,8 @@
 | 🍲 [요리 만들기](#-기능별-사용법) | 재료를 솥에 담아 요리로 만들고 여러 끼니에 나눠 먹기 |
 | 🍽️ [식단·먹음 체크](#-기능별-사용법) | 끌어다 놓아 식단을 짜고, 먹음 체크로 재고 차감·1인 단가 계산 |
 | 💸 [지난 식단·가계부](#-기능별-사용법) | 하루 식비, 외식 대비 아낀 돈, 식재료·생활용품·교통비 |
+| 📖 레시피북·장바구니 | 요리를 레시피로 저장하고 필요한 재료를 장보기 목록으로 관리 |
+| ⚙️ 설정 | 식구·끼니 종류·글씨 크기와 선택 기능을 조정 |
 
 ---
 
@@ -95,7 +98,7 @@
 **5. 처음 상태로 되돌리기**
 - 냉장고 탭 위쪽의 **데모 초기화**를 누르면 처음 예시 데이터로 돌아갑니다.
 
-> 분석이 안 될 때: "잠시 뒤에 다시 해 주세요"가 뜨면 1분쯤 기다렸다가 다시 누릅니다. 계속 안 되면 하루 한도(모든 사용자 합계 500회)를 다 쓴 것입니다([사용 제한](#사용-제한) 참고). AI 서버에 연결되지 않으면 휴대폰 안 글자 인식(OCR)으로 자동 전환되며, 이때는 정확도가 떨어질 수 있습니다.
+> 분석이 안 될 때: "잠시 뒤에 다시 해 주세요"가 뜨면 1분쯤 기다렸다가 다시 누릅니다([사용 제한](#사용-제한) 참고). 연결·서버·지역 오류는 기기 내 글자 인식(OCR)으로 자동 전환될 수 있고, 이때 정확도가 떨어질 수 있습니다. 앱의 1분 자동 타임아웃으로 OCR에 넘어가는 동작은 없습니다.
 
 <details>
 <summary>개인용 버전 · 주소 옵션 · 내 컴퓨터에서 실행 · 버전 구분</summary>
@@ -118,9 +121,19 @@ python3 -m http.server 8000
 | 버전 | 용도 | 저장 | 영수증 인식 |
 | --- | --- | --- | --- |
 | [데모](https://khj1870-robotics.github.io/our-home-fridge/app/) · [개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal) (`app/`) | 시연 · 직접 사용 | 브라우저(IndexedDB) | Gemini Worker, 실패하면 기기 안 OCR |
-| [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 새 디자인 시안 | 기능 연결 전 | 없음 |
+| [디자인 버전2](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) (`app/v2/`) | 화면 미리보기용 프로토타입 | 메모리만 사용, 새로고침하면 초기화 | 실제 AI 연결 없음 |
 | 본 앱 (Claude 아티팩트) | 실제 사용 | Claude 저장소 | Claude |
 </details>
+
+## 🎨 디자인 버전 2 미리보기
+
+[디자인 v2 열기](https://khj1870-robotics.github.io/our-home-fridge/app/v2/) · [디자인 변경 기록](docs/devlog/2026-10-24-redesign-v2.md)
+
+병아리 메뉴와 하단 탭을 중심으로 냉장고·식단표·지난 식단·가계부 화면을 다시 구성한 모바일 우선 시안입니다. 설정에서 샘플 데이터를 켜 화면을 둘러볼 수 있습니다.
+
+<p align="center"><a href="https://khj1870-robotics.github.io/our-home-fridge/app/v2/"><img src="docs/images/design-v2.png" alt="디자인 버전 2의 병아리 테마 냉장고 화면 미리보기" width="280"></a></p>
+
+> **시안 안내:** v2는 화면 디자인을 살펴보는 프로토타입입니다. 데이터 저장, Gemini 영수증 분석, 현재 앱의 실제 동작은 연결되어 있지 않습니다. 입력한 내용은 새로고침하면 사라집니다. 실제로 사용할 수 있는 버전은 [데모](https://khj1870-robotics.github.io/our-home-fridge/app/)와 [개인용](https://khj1870-robotics.github.io/our-home-fridge/app/?mode=personal)입니다.
 
 
 ## 📱 기능별 사용법
@@ -193,9 +206,11 @@ AI는 **영수증·주유 사진에서 가게·날짜·품목·가격을 읽어 
 | 항목 | 내용 |
 | --- | --- |
 | 모델 | Google Gemini **`gemini-3.5-flash-lite`** ([`workers/wrangler.toml`](workers/wrangler.toml)의 설정값) |
-| 연결 방식 | 브라우저 → Cloudflare Worker([`workers/receipt-ai.js`](workers/receipt-ai.js)) → Gemini API. API 키는 Worker 비밀값에만 있고 저장소·앱에는 없음 |
-| 실패하면 | 연결·서버 오류일 때 휴대폰 안 OCR([Tesseract.js](https://github.com/naptha/tesseract.js))로 자동 재시도 |
+| 연결 방식 | 브라우저 → Cloudflare Worker([`workers/receipt-ai.js`](workers/receipt-ai.js)) → Gemini API. Worker는 `gcp:asia-east1` 배치 힌트를 쓰며 실제 `colo`는 요청별로 달라질 수 있음. API 키는 Worker 비밀값에만 있고 저장소·앱에는 없음 |
+| 실패하면 | 연결·서버·지역 오류일 때 휴대폰 안 OCR([Tesseract.js](https://github.com/naptha/tesseract.js))로 자동 재시도. 요청 제한(429)이나 잘못된 사진은 오류로 안내 |
 | 본 앱(Claude 아티팩트) | Gemini 대신 Claude가 사진을 읽음 |
+
+Gemini 분석 시간은 네트워크와 이미지에 따라 달라집니다. 앱에 1분 자동 타임아웃은 없으며, “길면 1분쯤 걸려요”는 안내 문구입니다. Worker가 Gemini에서 위치 제한 등의 오류를 받으면 OCR 대체 결과가 표시될 수 있습니다. 실패 로그는 Cloudflare 위치(`colo`), 요청 국가, HTTP 상태, 오류 단계와 처리 시간을 기록하지만 영수증 사진·프롬프트·사용자 IP·API 키는 기록하지 않습니다. 재현 중인 요청의 운영 로그는 `workers/`에서 `npx wrangler tail --format pretty`로 확인할 수 있습니다.
 
 ### 사용 제한
 
