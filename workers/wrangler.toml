@@ -2,6 +2,9 @@ name = "our-home-fridge-receipt-ai"
 main = "receipt-ai.js"
 compatibility_date = "2026-12-06"
 
+[placement]
+region = "gcp:asia-east1"
+
 [vars]
 APP_ORIGIN = "https://khj1870-robotics.github.io"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
